@@ -1,0 +1,80 @@
+import json,shutil
+from PIL import Image
+R=json.load(open('../site/parts/catalog.json'));R=[r for r in R if r['n']<=15]
+for r in R:
+    if r['id'] in('shroud-01','shroud-02'):r['slot']='shroud'
+T=json.load(open('shops/tn.json'))
+ST={1:('sub',3),2:('skx',4),3:('fifty',3),4:('skx',4),5:('mas',3),6:('skx',3),7:('sea',3),8:('sam',3),9:('skx',3),10:('skx',3),11:('sam',3),12:('skx',4),13:('mm300',4),14:('skx',4),15:('sub',3)}
+WIN={1:'date',3:'daydate',5:'date430',7:'date',8:'date',9:'date',10:'date',14:'date',15:'date'}
+STAT={'SRPA':'Baby Tuna','SBBN':'Marinemaster Tuna','SBDX':'Emperor Tuna','SNJ':'Arnie','H558':'Arnie'}
+for r in R:
+    k,n=r['slot'],r['n'];f={}
+    if k=='shroud':
+        if n<3:f=dict(kit=1,inc=['shroud','bezel'],st='tuna',crown=4,top=['tuna']);r.update(slot='case',hole=0,f='kit-05' if n==1 else 'kit-02',span=1.4286,fit='Add a crystal and caseback');r['attr']['includes']=['Case','Bezel','Crown']
+        else:f=dict(own=r['fit'].replace('Only fits ',''))
+    if k=='case':f=dict(st=ST[n][0],crown=ST[n][1],**({'inc':['bezel','chapter']} if n==3 else {'inc':['bezel']} if n==13 else {}))
+    if k=='insert':f=dict(slope=n not in(10,14));r['fit']='Sloped, so it needs a domed crystal' if f['slope'] else 'Flat'
+    if k=='dial':
+        f=dict(win=WIN.get(n,'none'),mv=['nh35','nh36']+(['nh70'] if n not in(4,5,7) else [])+(['nh34'] if n==11 else []))
+        r['fit']={'date':'Date window','daydate':'Day and date window','date430':'Date window near 4:30','none':'No date window'}[f['win']]
+    if k=='hands':f=dict(mv=['nh35','nh36'])
+    if k=='strap' and 'Curved' in r['name']:f=dict(curved=1);r['attr']['width']=['22 mm']
+    if k=='bezel' and n==13:f=dict(st='sea')
+    if (k,n)==('insert',14):f['top']=['tuna','mm300']
+    if (k,n)==('insert',10) or (k,n)==('hands',4):f['top']=['mas']
+    if k=='bezel' and n==3:f['top']=['mm300']
+    if k=='hands' and n in(2,10):f['top']=['mm300']
+    r['fx']=f
+def add(slot,n,i,name,fit,attr,fx,price=None,f=None,span=1.,hole=0,cut=False,drawn=False):
+    o=T[i];pr=price or o['price'];cur=o.get('cur') or ('SGD' if o['shop']=='DLW' else 'USD')
+    sl='shroud' if fx.get('kit') else slot
+    R.append(dict(id=f'{sl}-{n:02d}',slot=slot,n=n,name=name,price=f'{float(pr):.2f} {cur}',shop=o['shop'],link=o['link'],fit=fit,attr=attr,span=span,hole=hole,cut=cut,drawn=drawn,fx=fx,**({'f':f} if f else {})));ph[R[-1]['id']]=(f or R[-1]['id'],o.get('photo') or f'tn/{i:02d}-{sl}-0')
+ph={}
+WZ='Add a bezel and crystal';DY=''
+ss=['Stainless steel'];ns=['Not stated']
+for n,i,kit,nm,cl,fin in((16,7,3,'silver, silver shroud',['Silver'],'Brushed'),(17,5,4,'black, black shroud',['Black'],'Brushed'),(18,6,5,'silver, blue shroud',['Silver','Blue'],'Brushed'),(19,4,6,'gold, black shroud',['Gold','Black'],'Brushed'),(20,11,7,'silver, gold shroud',['Silver','Gold'],'Brushed'),(21,13,8,'black, silver shroud',['Black','Silver'],'Matte'),(22,8,9,'black, blue shroud',['Black','Blue'],'Matte'),(23,3,10,'gold, gold shroud',['Gold'],'Brushed')):
+    add('case',n,i,'SKX007 tuna kit, '+nm,WZ,dict(material=ss if 'tainless' in T[i]['body'] else ns,finish=[fin],color=cl,includes=['Case','Crown','Caseback']),dict(kit=1,st='tuna',inc=['shroud'],mv=['nh35','nh36','nh34','nh70']),f=f'kit-{kit:02d}',span=1.4286,drawn=True)
+for n,i,kit,nm,cl in((24,16,12,'silver, silver insert',['Silver']),(25,17,12,'silver, green and black inserts',['Silver','Green']),(26,18,12,'silver, black and orange insert',['Silver','Orange']),(27,14,11,'black, black and white insert',['Black']),(28,15,11,'black, black and gold insert',['Black','Gold'])):
+    add('case',n,i,'Tuna case set, '+nm,DY,dict(material=ss,finish=['Brushed','Polished'],color=cl,includes=['Case','Bezel','Crown','Bezel insert','Chapter ring','Crystal','Caseback']),dict(kit=1,st='tuna',inc=['shroud','bezel','insert','chapter'],mv=['nh35','nh36']),f=f'kit-{kit:02d}',span=1.4286,drawn=True)
+X=json.load(open('shops/tuna.json'));RC="Takes an SKX007 bezel. Add a bezel, crystal and caseback"
+def more(n,o,kit,nm,cl,fit,inc,fx,at):
+    T.append(o);add('case',n,len(T)-1,nm,fit,dict(material=ss,color=cl,includes=inc,**at) if 'material' not in at else dict(color=cl,includes=inc,**at),dict(kit=1,st='tuna',inc=fx,mv=['nh35','nh36']),f=f'kit-{kit:02d}',span=1.4286,drawn=True)
+ALL=['Case','Bezel','Crown','Bezel insert','Chapter ring','Crystal','Caseback'];I4=['shroud','bezel','insert','chapter']
+for n,h,kit,nm,cl in((29,'tuna-black-series-watch-case-set',12,'silver, black insert',['Silver','Black']),(30,'silver-tuna-watch-case-with-blue-bezel-insert',12,'silver, light blue insert',['Silver','Blue']),(31,'silver-blue-tuna-canned-watch-case-set',12,'silver, black and blue insert',['Silver','Black','Blue']),(32,'silver-black-blue-tuna-canned-watch-case-set',12,'silver, black insert with blue markers',['Silver','Black','Blue']),(33,'silver-green-tuna-canned-watch-case-set',12,'silver, green 12-hour insert',['Silver','Green']),(34,'tuna-green-series-watch-case',12,'silver, bright green insert',['Silver','Green']),(35,'silver-white-tuna-canned-watch-case-set',12,'silver, checkered insert',['Silver','Black','White']),(36,'tuna-black-watch-case-set-with-curved',11,'black, checkered insert',['Black','White'])):
+    p=X['diywatchmod/'+h];more(n,dict(shop='DIYWatchMod',link='https://diywatchmod.com/products/'+h,price=p['variants'][0]['price'],photo='tc/'+h),kit,'Tuna case set, '+nm,cl,'',ALL,I4,dict(finish=['Brushed','Polished']))
+for n,h,kit,nm,cl in((37,'rc1007-skx007-tuna-conversion-case-brushed-silver',3,'RC1007 tuna case, brushed steel',['Silver']),(38,'rc1008-skx007-tuna-conversion-case-brushed-black',4,'RC1008 tuna case, brushed black',['Black']),(39,'rc1009-skx007-tuna-conversion-case-gold',2,'RC1009 tuna case, gold',['Gold']),(40,'rc1010-skx007-tuna-conversion-case-silver-blue',5,'RC1010 tuna case, silver and blue',['Silver','Blue']),(41,'rc1011-skx007-tuna-conversion-case-gold-black',6,'RC1011 tuna case, gold and black',['Gold','Black']),(42,'rc1012-skx007-tuna-conversion-case-silver-black',13,'RC1012 tuna case, silver and black',['Silver','Black'])):
+    more(n,dict(shop='Watch&Style',link='https://watchandstyle.net/products/'+h,price='5690',cur='PHP',photo='tc/'+h),kit,nm,cl,RC,['Case','Crown'],['shroud'],dict(finish=['Brushed']))
+more(43,dict(shop='Tandorio',link='https://tandoriowatch.com/products/tuna-can-watch-case-46-5mm',price='60.90',photo='tt/ta0'),12,'Tandorio 46.5 mm tuna case, steel',['Silver'],'Its listing does not spell out the chapter ring or caseback',['Case','Bezel','Crown','Crystal'],['shroud','bezel','insert'],{})
+R[-1]['fx']['mv']=['nh35','nh36','nh34']
+more(44,dict(shop='Tandorio',link='https://tandoriowatch.com/products/47mm-aluminum-bronze-tuna-can-watch-case',price='119.58',photo='tt/tb0'),14,'Tandorio 47 mm tuna case, aluminium bronze',['Bronze'],'',['Case','Bezel','Crown','Crystal'],['shroud','bezel','insert'],dict(material=['Aluminium bronze']))
+R[-1]['fx']['dial']=29
+L=lambda c,t:dict(lume=['Lumed'],lumeColor=c,lumeType=t)
+TK=['nh35','nh36']
+for n,i,nm,w,cl,lu,fe,mv,shop in((16,29,'MM homage, black, date','date',['Black'],L(['Blue'],['BGW9']),[3,4],TK,0),(17,30,'MM homage, black, day and date','daydate',['Black'],L(['Blue'],['BGW9']),[3,4],TK,0),(18,31,'MM homage, blue, date','date',['Blue'],L(['Blue'],['BGW9']),[3,4],TK,0),(19,9,'Seiko SRPF83 original','date430',['Green'],L(ns,ns),[4],TK,1),(20,10,'Seiko SRPA83 Baby Tuna original, PADI','daydate',['Blue'],L(['Green'],ns),[4],['nh36'],1),(21,0,'Seiko SRP641 Baby Tuna original','daydate',['Black'],L(['Green'],ns),[4],['nh36'],1)):
+    add('dial',n,i,nm,{'date':'Date window','daydate':'Day and date window','date430':'Date window near 4:30'}[w],dict(color=cl,**lu),dict(win=w,mv=mv,feet=fe,top=['tuna','mm300'] if not shop else ['tuna']),cut=True)
+NK=['nh35','nh36','nh70'];WA=NK+['nh34'];G=L(['Green'],['Super-LumiNova'])
+for n,i,nm,cl,fin,lu,mv,pr in((16,20,'SBBN015 Tuna, silver',['Silver','Black'],None,G,NK,25),(17,19,'SBBN015 Tuna, gold',['Gold','Black'],None,G,NK,25),(18,21,'Grandfather Tuna, silver',['Silver'],None,G,NK,25),(19,22,'Grandfather Tuna, gold',['Gold'],None,G,NK,25),(20,28,'Tuna arrow, silver',['Silver'],None,L(['Green'],['Super-LumiNova C3']),TK,None),(21,27,'Tuna arrow, black',['Black','Silver'],None,L(['Green'],['Super-LumiNova C3']),TK,None),(22,23,'Emperor Tuna, black and red',['Black','Red'],None,G,NK,None),(23,2,'Tuna, brushed silver',['Silver'],['Brushed'],L(['Green','Blue'],['C3','BGW9']),WA,None),(24,1,'Tuna, brushed gold',['Gold'],['Brushed'],L(['Green','Blue'],['C3','BGW9']),WA,None),(25,26,'Emperor Tuna, black and red, novelty seconds hand',['Black','Red'],None,dict(lume=['No lume']),NK,None),(26,24,'Grandfather Tuna, gold and black, trident seconds',['Gold','Black'],None,dict(lume=['No lume']),NK,None)):
+    add('hands',n,i,nm,'Price is for the full set of three' if pr else '',dict(color=cl,**({'finish':fin} if fin else {}),**lu),dict(mv=mv,top=['tuna']),price=pr)
+for n,i,c in((16,32,'Black'),(17,33,'Blue'),(18,34,'Green'),(19,35,'Orange')):
+    add('strap',n,i,'Vented FKM rubber, '+c.lower(),'Straight ends',dict(material=['FKM rubber'],color=[c],width=['20 mm','22 mm']),dict(top=['tuna']),span=1.619)
+ph['shroud-01']=('kit-05','img/shroud-01');ph['shroud-02']=('kit-02','img/shroud-02')
+for r in R:
+    if r['id'] not in ph:continue
+    f,src=ph[r['id']];r['ph']=r['id']
+    shutil.copy(f'lay/{f}.webp',f'../site/parts/{f}.webp')
+    im=Image.open(src).convert('RGBA');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg=bg.convert('RGB');bg.thumbnail((320,320));bg.save(f"../site/parts/{r['id']}-photo.webp",quality=82)
+    r.pop('ph')
+BZ={'kit-05':'blue','kit-02':'gold','kit-11':'black','kit-12':'silver','kit-14':'bronze'}
+for r in R:
+    f=r.get('fx',{});i=r['id']
+    if i in('shroud-43','shroud-44') and 'chapter' not in f['inc']:f['inc'].append('chapter')
+    if i=='shroud-43':r['fit']='Its photos show a chapter ring, but the listing does not mention one or a caseback'
+    if r['slot']!='case' or 'bezel' not in f.get('inc',[]):continue
+    if not f.get('kit'):f['box']={'bezel':'coin',**({'chapter':'silver'} if 'chapter' in f['inc'] else {})};continue
+    f['box']={'bezel':BZ[r['f']]}
+    if 'insert' in f['inc']:f['box']['insert']='35' if i=='shroud-36' else i[-2:]
+    if 'chapter' in f['inc']:f['box']['chapter']='green' if i in('shroud-25','shroud-33','shroud-34') else 'black'
+import glob,shutil as _s
+for q in glob.glob('lay/box-*.webp'):_s.copy(q,'../site/parts/')
+open('../site/parts/catalog.json','w').write('[\n'+',\n'.join(json.dumps(r) for r in R)+'\n]')
+import collections;print(len(R),collections.Counter(r['slot'] for r in R));print([ (r['id'],r['attr'].get('material')) for r in R if r['id'] in('shroud-16','shroud-24')])

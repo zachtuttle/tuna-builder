@@ -1,0 +1,6 @@
+.tools/
+.venv/
+test/shots/
+__pycache__/
+.DS_Store
+.env
