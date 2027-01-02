@@ -59,5 +59,6 @@ Each visitor's parts and builds stay in their own browser.
 - The claude.ai page does not get these daily updates by itself.
 
 ## Later
-- Automatic GMT and chronograph case families (VK63 first), once parts for them are collected
+- Automatic GMT case family, once parts for it are collected
+- Chronographs: see `docs/CHRONO.md`
 - Email or phone alerts, which need a server or the daily job
