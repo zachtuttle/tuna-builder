@@ -94,6 +94,22 @@ for n,(h,t,pr,ok) in enumerate(json.load(open('tk/gmt.json')),1):
     st,c,lu=re.fullmatch(r'gmt-hand-(sbge253|br|t-pro|snr025)-?(.*?)-?(c3|bgw9)',h).groups();nm={'t-pro':'T Pro'}.get(st,st.upper());say={'':'silver','rold-gold':'rose gold','gold-color':'gold'}.get(c,c.replace('-',' '))
     R.append(dict(id=f'gmt-{n:02d}',slot='gmt',n=n,name=f'{nm} style GMT hand, {say}, {lu.upper()}',price=pr+' USD',shop='Tokeilab',link='https://tokeilab.com/products/'+h,fit='',attr=dict(color=[CN.get(c,c.title())],lume=['Lumed'],lumeColor=['Green' if lu=='c3' else 'Blue'],lumeType=[lu.upper()]),span=1.,hole=0,cut=False,fx={}))
     shutil.copy(f'lay/gmt-{n:02d}.webp','../site/parts/');im=Image.open('tk/'+h.replace('gmt-hand','gmt')+'.jpg');im.thumbnail((320,320));im.save(f'thumb/gmt-{n:02d}-photo.webp',quality=80)
+# nomods.co, cut from its photos by more.py. Details come from its product feed on 1 January 2027. Links name the variant that the photo shows.
+def put(slot,n,name,price,shop,link,fit,attr,fx,thumb,span=1.,hole=0,cut=False):
+    i=f'{slot}-{n:02d}';R.append(dict(id=i,slot=slot,n=n,name=name,price=price,shop=shop,link=link,fit=fit,attr=attr,span=span,hole=hole,cut=cut,fx=fx))
+    for t in('','-hm') if slot=='hands' else('',):shutil.copy(f'lay/{i}{t}.webp','../site/parts/')
+    im=Image.open(thumb).convert('RGB');im.thumbnail((320,320));im.save(f'thumb/{i}-photo.webp',quality=82)
+NO='https://nomods.co/products/';C3=dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['Super-LumiNova C3'])
+for i,(nm,c,v) in enumerate((('black',['Black'],43323090370650),('ice blue',['Blue'],43323090272346),('gray',['Gray'],43323090468954),('sage green',['Green'],67728243523674),('dark green',['Green'],43323090665562),('silver',['Silver'],67728243884122),('blue',['Blue'],43323090567258),('salmon',['Pink'],67728244932698),('blue fade',['Blue','Black'],67728245522522),('gray fade',['Gray','Black'],67728245882970),('red fade',['Red','Black'],67728247685210),('champagne fade',['Gold','Black'],67728249815130))):
+    put('dial',22+i,'Waffle, '+nm,'29.00 USD','Nomods',f'{NO}waffle-dial-28-5mm?variant={v}','Date window. Also sold without the logo, and with gold or rose gold markers',dict(color=c,**C3),dict(win='date',mv=['nh35','nh36'],feet=[3]),f'nm/waffle-{i}.jpg',cut=True)
+for i,(k,c,v) in enumerate(((0,'Blue',42834151145562),(2,'Black',42834151178330),(3,'Green',42834151211098))):
+    put('dial',34+i,'Sunburst sector, '+c.lower(),'39.00 USD','Nomods',f'{NO}sunburst-sector-dial-28-5mm?variant={v}','Date window',dict(color=[c],**C3),dict(win='date',mv=['nh35','nh36','nh70'],feet=[3]),f'nm/sector-{k}.jpg',cut=True)
+SK='Open dial, shown over the NH70 movement'
+for i,(nm,c,v) in enumerate((('silver',['Black','Silver'],43323077001306),('rose gold',['Black','Gold'],43323076968538),('gold',['Black','Gold'],43323077034074))):
+    put('dial',37+i,f'Skeleton V2, black with {nm} markers','40.00 USD','Nomods',f'{NO}oak-skeleton-dial-v2-28-5mm?variant={v}',SK,dict(color=c,**C3),dict(win='none',mv=['nh70'],open=1),f'nm/skel-{i}.jpg',cut=True)
+put('dial',40,'Skeleton, green with silver markers','39.00 USD','Nomods',f'{NO}skeleton-dial-28-5mm-green?variant=42856127201370',SK,dict(color=['Green','Silver'],**C3),dict(win='none',mv=['nh70'],open=1,feet=[3]),'nm/skel-green-0.jpg',cut=True)
+for i,(c,v) in enumerate((('Silver',43323076214874),('Gold',43323076247642),('Rose gold',43323076280410))):
+    put('hands',27+i,'Baton V1, '+c.lower(),'28.00 USD','Nomods',f'{NO}oak-hands-v1?variant={v}','',dict(finish=['Polished'],color=[c.replace('Rose g','G')],**C3),dict(mv=['nh35','nh36','nh70']),f'nm/hands-{i}.jpg')
 for r in R:
     if r['id'] in('shroud-16','shroud-23'):r['price']='92.00 USD'  # first recorded as 112.50 USD, but that was the shop's Singapore dollar price
 BZ={'kit-05':'blue','kit-02':'gold','kit-11':'black','kit-12':'silver','kit-14':'bronze'}

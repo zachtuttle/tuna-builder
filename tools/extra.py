@@ -54,7 +54,7 @@ def hand(a):
           A=N.map_coordinates(N.gaussian_filter(N.binary_erosion(h['M'],iterations=2).astype(float),1),[py,px],order=1)
           sh=N.shift(N.gaussian_filter(A,3),(5,4),order=1)*.35*(1-A);na=sh+oa*(1-sh);out=out*(oa*(1-sh)/np.maximum(na,1e-6))[...,None];oa=na
           rgb=np.dstack([N.map_coordinates(c[...,j],[py,px],order=1) for j in range(3)]);na=A+oa*(1-A);out=(rgb*A[...,None]+out*(oa*(1-A))[...,None])/np.maximum(na,1e-6)[...,None];oa=na
-      q=np.hypot(X,Y);cap=np.clip((.95-q)*S/(2*E)+.5,0,1);bl={16,17,21,22,25,26};cc=np.array([40,42,44.]) if n in bl else np.array([205,178,120.]) if n in(19,24) else np.array([188,192,194.])
+      q=np.hypot(X,Y);cap=np.clip((.95-q)*S/(2*E)+.5,0,1);bl={16,17,21,22,25,26};cc=np.array([40,42,44.]) if n in bl else np.array([205,178,120.]) if n in(19,24,28,29) else np.array([188,192,194.])
       cc=cc*(1+.12*np.cos(2*np.arctan2(X,-Y))[...,None]);out=out*(1-cap[...,None])+cc*cap[...,None];oa=np.maximum(oa,cap);save(np.dstack([out,oa*255]),f'hands-{n}{tail}')
     return n,f,hr['ok'],mi['ok'],round(pm),round(hr['L']/pm,1),round(mi['L']/pm,1),round(sec['L']/pm,1)
 def strap(a):

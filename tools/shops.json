@@ -11,6 +11,7 @@
   {"name": "DIYWatchMod", "host": "diywatchmod.com", "feed": "shopify", "currency": "USD", "each": true, "gap": 5, "on": true},
   {"name": "Watch&Style", "host": "watchandstyle.net", "feed": "shopify", "currency": "PHP", "each": true, "gap": 5, "on": true},
   {"name": "Tandorio", "host": "tandoriowatch.com", "feed": "shopify", "currency": "USD", "each": true, "gap": 5, "on": true},
-  {"name": "DLW", "host": "www.dlwwatches.com", "feed": "shopify", "currency": "SGD", "each": true, "gap": 5, "on": true}
+  {"name": "DLW", "host": "www.dlwwatches.com", "feed": "shopify", "currency": "SGD", "each": true, "gap": 5, "on": true},
+  {"name": "Nomods", "host": "nomods.co", "feed": "shopify", "currency": "USD", "each": true, "gap": 6, "on": true, "also": {"mv-nh35": "nh35-movement", "mv-nh36": "nh36-movement", "mv-nh34": "nh34-gmt-movement", "mv-nh70": "nh70-skeleton-movement"}}
  ]
 }

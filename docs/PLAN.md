@@ -35,6 +35,16 @@ tailscale serve --bg --https=8443 http://127.0.0.1:8780
 
 Use `serve`, never `funnel`: Funnel makes a port public. `tailscale serve status` must say "tailnet only" for 8443.
 
+### Letting chosen people in
+Tailscale can share this one machine with someone outside the network. They need a free Tailscale account.
+
+1. First limit what shared people can reach. A rule with `"src": ["*"]` includes them, so they would get every port on the server, not only this site. In the admin console under Access controls, change that `"*"` source to `["autogroup:member", "autogroup:tagged"]`, leave the rest of the rule alone, and add:
+   `{"src": ["autogroup:shared"], "dst": ["<server's Tailscale IP>"], "ip": ["tcp:8443"]}` under `grants`.
+2. Under Machines, open the server's menu, choose Share, and send each person an invite by email or link. Revoke it in the same place.
+3. They open the site by its full `ts.net` address with `:8443`.
+
+Each visitor's parts and builds stay in their own browser.
+
 - `seiko-web.service` serves `site/` straight from this folder, so a saved edit is live at once.
 - `seiko-daily.timer` runs `tools/daily.sh` at 00:30, before the 01:30 commit. Read its log with `journalctl --user -u seiko-daily`.
 - Prices take about 15 minutes, because each shop gets one request every few seconds. No AI is used.

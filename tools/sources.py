@@ -81,6 +81,7 @@ def main(a):
         o=next((x for x in L if x['host']==n['host']),None);n['found']=o['found'] if o else TODAY
         if n['state']=='busy':n['tries']=(o or {}).get('tries',0)+1
         L=[x for x in L if x['host']!=n['host']]+[n];print(f"{n['host']}: {n['state']}. {n['note']}"+(f" ({n['parts']} parts in the first {n['seen']})" if 'parts' in n else ''))
+    L=[x for x in L if bare(x['host']) not in {bare(h) for h in used}]  # a shop already in use is not a suggestion any more
     L.sort(key=lambda x:(x['state']!='open',-x.get('parts',0),x['host']))
     with open(OUT+'.new','w') as f:f.write('[\n'+',\n'.join(json.dumps(x) for x in L)+'\n]\n')
     os.replace(OUT+'.new',OUT);return bad

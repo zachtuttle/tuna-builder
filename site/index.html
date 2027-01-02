@@ -339,8 +339,10 @@ function fit(p){const u=p.fitu?.[bkey()];if(u==='1')return{ok:2,why:'You marked 
  case'insert':if(base.style=='fifty'&&!f.slope)return hm('The Fifty-Eight kit\u2019s bezel is made for sloped inserts.');return{ok:2,why:''};
  case'chapter':return base.style=='fifty'?no('The Fifty-Eight case has its chapter ring built in.'):{ok:2,why:''};
  case'dial':{if(f.feet&&!f.feet.includes(3)){if(b.crown==3)return no('Its feet only suit a 4 o\u2019clock crown, and this case has a 3 o\u2019clock one.')}
+  if(f.open&&base.mv!='nh70')return no('It is an open dial, made to show the NH70 movement.');
   if(f.win=='daydate'&&base.mv!='nh36')return no('Its wide day and date window needs an NH36.');if(base.mv=='nh70'&&f.win!='none')return no('The NH70 has no date to show in its window.');
   if(base.mv=='nh34'&&!listed)return no('Not listed for the NH34, whose extra hand needs a wider centre hole.');
+  if(f.feet&&!f.feet.includes(4)&&b.crown!=3)return hm('Listed for a 3 o\u2019clock crown, and '+(b.crown?'this case has':'most of these cases have')+' one at 4. Ask the shop before buying.');
   if(f.feet&&!f.feet.includes(3)&&!b.crown)return hm('Only for cases with a 4 o\u2019clock crown.');if(!listed)return hm('Its listing does not mention the '+m+'.');
   if(base.mv=='nh36'&&f.win=='date')return hm('Only the date will show. An NH35 does the same job.');return{ok:2,why:''}}
  case'hands':return base.mv=='nh34'?hm('You also need a separate GMT hand'+(listed?'.':', and this set is not listed for the NH34.')):!listed&&base.mv!='nh70'?hm('Its listing does not mention the '+m+'.'):{ok:2,why:''};
