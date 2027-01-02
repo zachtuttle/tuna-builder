@@ -1,11 +1,47 @@
 # Seiko mod builder
 
-A page for planning a Seiko mod: start from a common case type or a movement, compare the choices in a guide, then pick a bezel, insert, chapter ring, dial, hands and strap, see them together, and track price and fit.
+Plan a custom Seiko watch before you buy anything. Pick a case, bezel, dial, hands and the rest, see them layered together as one watch, and keep track of price and fit.
+
+It covers the common case types that share SKX007-pattern parts:
+
+- **Most common:** SKX007, Sub, Tuna
+- **Other dive cases:** Samurai, Seamaster, 62MAS
+- **Sold with their own bezel:** Fifty-Eight, MM300
+
+You can build around an NH35 (date), NH36 (day and date), NH34 (GMT) or NH70 (skeleton) movement.
+
+## Open it
+
+The page is built to run as a claude.ai artifact, where it can save your parts and search shops. You can also run it on your own computer:
+
+```
+python3 -m http.server -d site 8080
+```
+
+Then open http://localhost:8080. Run this way, everything works except two things: parts and builds you add are lost when you close or reload the page, and Claude's shop search and photo fitting are not available.
+
+## Use it
+
+1. **Start a build.** Choose **Start a new build**, then pick a case type or a movement first. **Start with these parts** gives you the watch in the picture. **Start empty** lets you choose everything yourself.
+2. **Not sure what to pick?** **Compare movements and cases** lists pros, cons and fit for each one, with a checklist to read before you buy.
+3. **Swap parts.** Choose a part type, such as Dial or Bezel. Select a picture under "to buy" to try it on the watch, then **Add** to keep it. **Previous** and **Next** flip through the parts you have added.
+4. **Choose hands.** Under Hands, **Full set** applies all the hands in a set. **Seconds hand only** replaces just that one. You still buy both, and the set's own seconds hand is left over.
+5. **Check the fit.** Parts that don't fit your case and movement are hidden, and the page says why. Tick **Show parts that don't fit** to see them anyway.
+6. **Add your own parts.** Copy a product photo and paste it into the page, drop in a file, or use **Choose photo**. Then trim and line it up.
+7. **Check the cost.** **This build** lists every part with its price and shop link. Totals are kept separate for each currency.
+8. **Save it.** Name the build and choose **Save build**, so you can compare whole watches.
+
+## Good to know
+
+- Prices and stock were checked on 1 January 2027, except for the single seconds hands, whose details come from search listings. Check the shop before you buy.
+- Many previews are drawn to match shop photos or listings, so the real part may look a little different.
+- Fit notes are a guide. Confirm them against the listing for the exact part.
+- This is a hobby project with no connection to Seiko or the shops it links to.
+
+## Work on the code
 
 - `site/` is the page: `index.html`, plus `parts/` with the catalogue, preview layers and shop photos.
-- `tools/` holds the scripts that draw the layers and build the catalogue, with the shop photos they use.
-- `test/` holds the browser tests.
+- `tools/` has the scripts that draw the layers and build the catalogue.
+- `test/` has the browser tests.
 
-To set up, run `./setup.sh`. To test, run `test/run.sh`.
-
-To look at the page, run `python3 -m http.server -d site 8080`. Saved parts and Claude's web search only work in the claude.ai artifact.
+Run `./setup.sh` once, then `test/run.sh` to test. `CLAUDE.md` has more detail on how the code fits together.
