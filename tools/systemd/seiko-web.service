@@ -1,0 +1,9 @@
+[Unit]
+Description=Seiko mod builder site, on this computer only (port 8780)
+
+[Service]
+ExecStart=/usr/bin/python3 %h/projects/seiko-mod-builder/tools/serve.py 8780
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

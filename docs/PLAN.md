@@ -19,19 +19,27 @@ No hosting choice is made yet, so every feature must work as plain files on any 
 - [x] 8. `docs/HOSTING.md`: options and costs, for the owner to choose from
 
 ## Waiting on the owner
-- Where to host it
-- Whether to schedule the daily price check, which is not running yet
+- Where to host it if it goes public. For now it is private, on the home server
+- Which shops in `site/sources.json` to add to `tools/shops.json`, and whether to scan the ones whose terms limit it
 - Before going public: written permission from shops for photos and price checks
 - Whether AI search and photo fitting are worth paying for off claude.ai
 
-## Daily price check
-`tools/daily.sh` takes about a minute and uses no AI. To run it every day at 06:15, add this line with `crontab -e`:
+## Running at home
+The site runs on the owner's home server and is shared only inside their Tailscale network. Three user units in `tools/systemd/` do it. To set it up on another machine, copy them to `~/.config/systemd/user/`, then:
 
 ```
-15 6 * * * $HOME/projects/seiko-mod-builder/tools/daily.sh >> $HOME/.seiko-prices.log 2>&1
+systemctl --user daemon-reload
+systemctl --user enable --now seiko-web.service seiko-daily.timer
+tailscale serve --bg --https=8443 http://127.0.0.1:8780
 ```
 
-The nightly commit then carries the new prices. The claude.ai page needs a separate update. A shop that refuses is written to `tools/refused.json` and is not asked again until its line is removed.
+Use `serve`, never `funnel`: Funnel makes a port public. `tailscale serve status` must say "tailnet only" for 8443.
+
+- `seiko-web.service` serves `site/` straight from this folder, so a saved edit is live at once.
+- `seiko-daily.timer` runs `tools/daily.sh` at 00:30, before the 01:30 commit. Read its log with `journalctl --user -u seiko-daily`.
+- Prices take about 15 minutes, because each shop gets one request every few seconds. No AI is used.
+- New shops: one Claude web search a day, on the owner's plan, suggests names. The script then checks each one's robots.txt, terms and product list, and writes `site/sources.json`. A person decides what goes into `tools/shops.json`.
+- The claude.ai page does not get these daily updates by itself.
 
 ## Later
 - Automatic GMT and chronograph case families (VK63 first), once parts for them are collected

@@ -1,0 +1,10 @@
+[Unit]
+Description=Seiko mod builder daily update (00:30, before the 01:30 backup)
+
+[Timer]
+OnCalendar=*-*-* 00:30:00
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

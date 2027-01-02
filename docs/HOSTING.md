@@ -1,6 +1,6 @@
 # Hosting options
 
-Read on 1 January 2027, mostly through a tool that summarises pages, so check a price or rule at its link before relying on it. Nothing is chosen yet. Costs leave out a domain name and AI use.
+Read on 1 January 2027, mostly through a tool that summarises pages, so check a price or rule at its link before relying on it. For now it runs privately on the home server with Tailscale Serve. Nothing is chosen for a public site. Costs leave out a domain name and AI use.
 
 The site is plain files (about 15 MB), so any of these can serve it. Saved builds, share links, price comparison and in-page price alerts already work with no server.
 
@@ -40,7 +40,7 @@ On claude.ai these use each viewer's own plan. Anywhere else:
 ### Daily prices
 - `tools/daily.sh` can run from cron on the home server with no AI at all, which is cheaper and more predictable than a Claude job.
 - A scheduled `claude -p` job for personal use appears to be allowed on a paid plan, and counts against its limits ([authentication](https://code.claude.com/docs/en/authentication), [plan use](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)). It is useful for jobs that need judgement, such as sorting new parts, or for updating the claude.ai page.
-- [Shopify's API terms](https://www.shopify.com/legal/api-terms) restrict building a product index and copying catalogues without consent. Three of the five shops in `tools/shops.json` use Shopify. Permission is assumed while this is personal; set `on` to false to leave a shop out.
+- [Shopify's API terms](https://www.shopify.com/legal/api-terms) restrict building a product index and copying catalogues without consent. Most shops in `tools/shops.json` use Shopify. namokiMODS' `agents.md` also asks server-side agents to sign their requests (Web Bot Auth), which the script does not do. Permission is assumed while this is personal; set `on` to false to leave a shop out.
 - GitHub's own timer can be delayed or skipped, and stops after 60 days without activity in a public repo.
 
 ### Earning from links

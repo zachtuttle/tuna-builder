@@ -15,7 +15,9 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
 - `site/store.js`: saves parts, builds and photos in the browser when the page is not on claude.ai.
 - `site/index.html`: the whole app. Main pieces: `ST` (styles), `MV` (movements), `fit(p)` (does a part fit), `boxOf`/`incOf` (pieces that come with a case), `pickOf` (choosing a part), `GROUPS`/`ABOUT` (case types on the start screen and style menu), `TYP`/`MVTYP` (typical parts for each), `GM`/`GS`/`WANT` (the guide: pros, cons and fit), `watch()` and `compose()` (drawing; change both together).
 - `site/parts/catalog.json`: one line per part. `fx` holds fit facts; `fx.inc` is what comes in the box and `fx.box` names its pictures. Written by `tools/catalog.py`, so edit that, not the JSON.
-- `site/parts/prices.json`: latest price, stock, price history, offers in other shops and exchange rates. Written by `tools/prices.py`, which asks only the shops in `tools/shops.json`. `tools/daily.sh` wraps it and is not scheduled.
+- `site/parts/prices.json`: latest price, stock, price history, offers in other shops and exchange rates. Written by `tools/prices.py`, which asks only the shops in `tools/shops.json`. `tools/daily.sh` runs it and `tools/sources.py` every night at 00:30.
+- `site/sources.json`: other shops found by `tools/sources.py`. Adding one to `tools/shops.json` is the owner's decision.
+- `tools/serve.py` and `tools/systemd/`: the private copy on the home server. It serves `site/` from this folder, so run the tests before leaving an edit in place.
 - `site/gallery.json`: example builds. Check or add with `tools/gallery.py`.
 - `tools/`: run from inside that folder with `../.venv/bin/python`.
   - `box.py` draws the included bezels, inserts and chapter rings; `extra.py [kit|dial|hand|strap]` draws cases and added parts, into `lay/`.
@@ -34,7 +36,7 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
 - Commits must use the GitHub no-reply address. It is set in this clone's own git config; set it again in any new clone.
 
 ## Rules of thumb
-- Shopify shops: `/products.json?limit=250&page=N` and `/products/<handle>.js` worked at first, but on 1 January 2027 they answered 429. Stop at a refusal and do not work around it. Single seconds hands 1-24 came from search listings instead. Shops that do allow it: tokeilab.com, usa.crystaltimes.net, www.seikomods.com, wraccessories.com (its terms bar reusing content, so no photos), theyobokies.com, ajuicet.com, lcbistore.com, parts.meridiano.fr. Long Island Watch's terms bar reusing its photos. Check lug width (22 mm), dial (28.5 mm), insert (38 mm) and NH35 support before adding a part. Record only what the listing or its photos show, and say where the price came from.
-- Currencies differ: DLW is SGD, Watch&Style is PHP, the rest are USD. Shops outside `tools/shops.json` were last checked by hand on 1 January 2027.
+- Shops limit bursts, not slow readers. On 1 January 2027 several answered 429 to whole-catalogue reads, then answered normally to one slow, honestly named request for `/products/<handle>.js`. So read only our own listings, several seconds apart, and obey `Retry-After`. Stop at a 401, 403 or robot check, and never disguise the client or route around a block. Shops that do allow it: tokeilab.com, usa.crystaltimes.net, www.seikomods.com, wraccessories.com (its terms bar reusing content, so no photos), theyobokies.com, ajuicet.com, lcbistore.com, parts.meridiano.fr. Long Island Watch's terms bar reusing its photos. Check lug width (22 mm), dial (28.5 mm), insert (38 mm) and NH35 support before adding a part. Record only what the listing or its photos show, and say where the price came from.
+- Currencies differ: DLW is SGD, Watch&Style is PHP, the rest are USD. Prices come from `tools/prices.py`.
 - Say "to try" while browsing parts. Only the finished build's list is called "Parts to buy".
 - Tell the user an artifact was "updated", not "published".
