@@ -45,7 +45,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot);margin:0}
 .tray span{display:block;padding:6px 8px;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}.ctl label,.f{display:block;font-size:14px;font-weight:600}
 .box{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:12px}
-.list{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}.list span{overflow-wrap:anywhere}.list b{flex:none}#filt{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#filt .chk,#fullw{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;font-weight:600}#filt label{flex:1 1 130px;font-size:14px;font-weight:600}select{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;padding:0 8px;font:inherit;font-size:16px}.list div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+#sgc{align-items:end;flex-wrap:wrap}#sgc label{font-size:15px;font-weight:600}#sgc select{display:block;margin-top:4px}#sgc .chk{display:flex;gap:8px;align-items:center;min-height:44px}#fitp:empty{display:none}.list{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}.list span{overflow-wrap:anywhere}.list b{flex:none}#filt{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#filt .chk,#fullw{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;font-weight:600}#filt label{flex:1 1 130px;font-size:14px;font-weight:600}select{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;padding:0 8px;font:inherit;font-size:16px}.list div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
 .list a{color:var(--hotink)}.list b{white-space:nowrap}
 .builds{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .builds .w{background:var(--stage);border-radius:6px}.builds button.open{padding:0;border:0;width:100%;background:none;text-align:left}
@@ -102,7 +102,8 @@ input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-rad
  <p class="soft" id="hid" hidden></p>
  <div class="box" id="fit" hidden>
   <div class="top"><h2 id="fitn"></h2><div><button class="txt" id="edit">Adjust</button><button class="txt" id="del">Delete</button></div></div>
-  <p class="soft" id="fita"></p><p id="fitw2"></p>
+  <p class="soft" id="fita"></p><p id="fitw2"></p><div id="fitp"></div>
+  <label class="f" id="wantw">Alert me when it costs this much or less <span id="wantc"></span><input type="number" id="want" min="0" step="0.01" inputmode="decimal" style="max-width:160px;display:block;margin-top:4px"></label>
   <label class="f"><span id="fitq"></span><select id="fitu" style="max-width:320px;display:block;margin-top:4px"><option value="">Decide for me</option><option value="1">It fits</option><option value="0">It doesn't fit</option></select></label>
   <div class="ctl">
    <label>Size<input type="range" id="a-s" min="0.6" max="1.5" step="0.005"></label>
@@ -112,12 +113,15 @@ input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-rad
   </div><button id="a-reset" style="justify-self:start">Reset fit</button>
  </div>
  <div class="box" id="sugbox" hidden><div class="top"><h2 id="sugh"></h2><button id="gocase" class="go" hidden>See tuna cases</button><button id="addall">Add all</button></div>
+  <div class="row" id="sgc"><label>Sort by<select id="sg-sort"><option value="">Suggested order</option><option value="up">Lowest price</option><option value="down">Highest price</option></select></label><label>Shop<select id="sg-shop"></select></label><label class="chk"><input type="checkbox" id="sg-stock">Hide out of stock</label></div>
   <p class="soft" id="sugp"></p><div class="sug" id="sug"></div></div>
  <div class="box" id="findbox" hidden><h2 id="findh"></h2><p class="soft">Claude looks through online shops for parts you can buy. Searching uses your Claude plan.</p>
   <form class="row" id="findf" style="flex-wrap:nowrap"><input type="text" id="findq" maxlength="200" aria-label="What to look for" placeholder="Optional: e.g. black, blue lume, under $80"><button class="go" id="findgo" style="flex:none">Search</button><button type="button" id="findstop" hidden>Stop</button></form>
   <label id="fullw" hidden><input type="checkbox" id="findfull">Only kits with case, bezel and crown included</label>
   <p class="soft" id="findmsg" role="status"></p><div class="find" id="found"></div></div>
- <div class="box"><div class="top"><h2>This build</h2><strong id="total"></strong></div><div class="list" id="list"></div>
+ <div class="box" id="alerts" hidden><h2>Price alerts</h2><div class="list" id="alertl"></div></div>
+ <div class="box"><div class="top"><h2>Parts to buy for this build</h2><strong id="total"></strong></div><div class="list" id="list"></div>
+  <label class="f">Show the total in <select id="curr"></select></label><p class="soft" id="ratesn"></p>
   <form class="row" id="saveb" style="flex-wrap:nowrap"><input type="text" id="bname" placeholder="Name this build" aria-label="Build name" maxlength="60"><button class="go" id="bsave">Save build</button></form>
   <div class="row"><button id="share" type="button">Share build</button><button id="copyl" type="button">Copy parts list</button><button id="openl" type="button">Open a shared build</button></div></div>
  <div class="box"><h2>Saved builds</h2><p class="soft" id="nob">Save a combination and it appears here, so you can flip between whole watches.</p><div class="builds" id="builds"></div>
@@ -271,6 +275,34 @@ $('findfull').onchange=e=>{filt.full=e.target.checked;draw()};
 $('filt').onchange=e=>{if(e.target.id=='f-full'){filt.full=e.target.checked;return draw()}const k=e.target.dataset.f;if(k){filt[k]=e.target.value;draw()}};
 $('filt').onclick=e=>{if(e.target.id=='f-clear'){filt={};draw()}};
 
+/* prices: parts/prices.json is refreshed by tools/prices.py. Shops it cannot ask keep the catalogue price */
+let PR={parts:{},offers:{}},curr=ls.get('curr','USD');
+const day=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const conv=(v,a,b)=>a==b?v:PR.rates?.[a]&&PR.rates?.[b]?v/PR.rates[a]*PR.rates[b]:null; // rates are per US dollar
+const inCur=t=>{const v=price(t);return v==null?null:conv(v,code(t),curr||'USD')};
+const near=t=>code(t)==(curr||'USD')?'':(v=>v==null?'':' (about '+money(v,curr||'USD')+')')(inCur(t));
+// a saved part follows its shop's price, unless its price was typed in by hand
+function liveOf(p){const q=PR.parts?.[p?.sug],v=price(p?.price);return q&&v!=null&&code(p.price)==code(q.price)&&q.h.some(x=>x[1]==v)?q:null}
+const costOf=p=>liveOf(p)?.price||p?.price||'';
+const shopOf=p=>cat.find(c=>c.id==p?.sug)?.shop||'';
+const stockNote=q=>!q||q.stock?'':q.gone?'The shop no longer lists this':'Out of stock on '+day(q.seen);
+const offersOf=k=>(PR.offers?.[k]||[]).filter(o=>https(o.link)).sort((a,b)=>b.stock-a.stock||(inCur(a.price)??1e9)-(inCur(b.price)??1e9));
+const offerHtml=k=>offersOf(k).map(o=>`<small class="soft">${o.stock?'Also':'Out of stock:'} ${esc(o.price)}${esc(near(o.price))} at <a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.shop)}</a></small>`).join('');
+const pastOf=q=>q&&q.h.length>1?'Price history: '+q.h.slice(-4).map(([d,v])=>money(v,code(q.price))+' on '+day(d)).join(', '):'';
+function drawAlerts(){const L=[];for(const p of parts){const q=liveOf(p),now=price(costOf(p)),c=code(costOf(p));if(now==null||q&&!q.stock)continue;
+  if(p.want>0&&now<=p.want)L.push([p,money(now,c),'At or below your '+money(+p.want,c)+' alert']);else if(q&&now<price(p.price))L.push([p,money(now,c),'Was '+p.price+' when you added it'])}
+ $('alerts').hidden=!L.length;$('alertl').innerHTML=L.map(([p,m,w])=>`<div><span>${https(p.link)?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.name||'Untitled')}</a>`:esc(p.name||'Untitled')}<small class="soft">${esc(w)}</small></span><b>${esc(m)}</b></div>`).join('')}
+function drawCur(){const C=PR.rates?Object.keys(PR.rates).filter(k=>/^[A-Z]{3}$/.test(k)):[];$('curr').innerHTML=C.map(c=>`<option ${c==curr?'selected':''}>${c}</option>`).join('')+`<option value="" ${curr?'':'selected'}>Each shop\u2019s currency</option>`;$('curr').parentElement.hidden=!C.length;
+ $('ratesn').textContent=C.length&&curr?'Shipping and import tax are not included. Exchange rates from '+day(PR.rates.date)+'.':'Shipping and import tax are not included.'}
+$('curr').onchange=e=>{curr=e.target.value;ls.set('curr',curr);draw()};
+$('want').onchange=async e=>{const p=parts.find(p=>p.id==cur(slot));if(!p||!ready())return;const v=Math.max(0,+e.target.value||0);try{await put('parts',{...p,want:v});toast(v?'Alert set. This page checks it whenever you open it':'Alert removed')}catch(x){fail(x)}};
+let sg={sort:'',shop:'',stock:false};
+function sgList(L){const S=L.filter(c=>(!sg.shop||c.shop==sg.shop)&&(!sg.stock||PR.parts[c.id]?.stock!==false));if(sg.sort){const k=c=>inCur(c.price)??Infinity,d=sg.sort=='up'?1:-1;S.sort((a,b)=>{const x=k(a),y=k(b);return x==y?0:x==Infinity?1:y==Infinity?-1:(x-y)*d})}return S}
+function drawSg(L){const N=[...new Set(L.map(c=>c.shop))].sort();if(sg.shop&&!N.includes(sg.shop))sg.shop='';const f=document.activeElement?.id;
+ $('sg-shop').innerHTML='<option value="">All shops</option>'+N.map(n=>`<option ${n==sg.shop?'selected':''}>${esc(n)}</option>`).join('');$('sg-sort').value=sg.sort;$('sg-stock').checked=sg.stock;$('sgc').hidden=L.length<2;if(f=='sg-shop')$('sg-shop').focus({preventScroll:true})}
+$('sgc').onchange=()=>{sg={sort:$('sg-sort').value,shop:$('sg-shop').value,stock:$('sg-stock').checked};draw()};
+const checked=L=>{const A=[...new Set(L.filter(c=>PR.parts[c.id]).map(c=>c.shop))],B=L.some(c=>!PR.parts[c.id]),d=A.length&&PR.at;return d&&d!='2027-01-01'?A.join(' and ')+(A.length>1?' prices':'\u2019s prices')+' and stock were checked '+day(d)+'.'+(B?' The others were checked 1 January 2027.':''):'Prices and stock checked 1 January 2027.'};
+
 /* what is being built: a style (which decides the case) and a movement */
 const ST={tuna:{n:'Tuna',a:'a Tuna',lug:22,crown:4},skx:{n:'SKX007 diver',a:'an SKX007 diver',lug:22},sub:{n:'Sub',a:'a Sub',lug:22,crown:3},fifty:{n:'Fifty-Eight',a:'a Fifty-Eight',lug:20,crown:3},mas:{n:'62MAS',a:'a 62MAS',lug:20,crown:3},sam:{n:'Samurai',a:'a Samurai',lug:22,crown:3},sea:{n:'Seamaster',a:'a Seamaster',lug:22,crown:3},mm300:{n:'MM300',a:'an MM300',lug:20,crown:4}};
 const SHOP='https://namokimods.com/products/seiko-sii-';
@@ -355,8 +387,8 @@ const fits=(b,...sl)=>withBase(b,()=>cat.filter(c=>sl.includes(c.slot)&&fitsOk(c
 function card(k,v,b,name,lines){const e=document.createElement('button');e.type='button';e.dataset[k]=v;e.setAttribute('aria-pressed',sb[k]==v);e.append(example(b));const t=document.createElement('span');t.textContent=name;for(const l of lines){const m=document.createElement('small');m.textContent=l;t.append(m)}e.append(t);return e}
 function drawStart(){const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e},foc=document.activeElement?.closest?.('#st-body button')?.dataset;
  const cases=n=>{const s=el('section');s.append(el('h3',n+'. Choose a case type'));for(const[g,ks]of GROUPS){const c=el('div');c.className='cards';
-   c.append(...ks.map(k=>{const b={style:k,mv:sb.mv};return card('style',k,b,ST[k].n,[ABOUT[k],count(fits(b,'case'),'case')+', '+count(fits(b,'dial'),'dial')+' to buy',ST[k].lug+' mm strap'])}));s.append(el('h4',g),c)}return s};
- const mvs=n=>{const s=el('section'),c=el('div');c.className='cards';c.append(...Object.keys(MV).map(k=>{const b={style:sb.style,mv:k};return card('mv',k,b,MV[k].n+' ('+MV[k].d+')',[MVABOUT[k],count(fits(b,'dial'),'dial')+' to buy',MV[k].price+(MV[k].out?', out of stock when last checked':'')])}));s.append(el('h3',n+'. Choose a movement'),c);return s};
+   c.append(...ks.map(k=>{const b={style:k,mv:sb.mv};return card('style',k,b,ST[k].n,[ABOUT[k],count(fits(b,'case'),'case')+', '+count(fits(b,'dial'),'dial')+' to try',ST[k].lug+' mm strap'])}));s.append(el('h4',g),c)}return s};
+ const mvs=n=>{const s=el('section'),c=el('div');c.className='cards';c.append(...Object.keys(MV).map(k=>{const b={style:sb.style,mv:k};return card('mv',k,b,MV[k].n+' ('+MV[k].d+')',[MVABOUT[k],count(fits(b,'dial'),'dial')+' to try',MV[k].price+(MV[k].out?', out of stock when last checked':'')])}));s.append(el('h3',n+'. Choose a movement'),c);return s};
  $('st-body').replaceChildren(...(first=='mv'?[mvs(1),cases(2)]:[cases(1),mvs(2)]));
  $('st-case').setAttribute('aria-pressed',first=='case');$('st-mv').setAttribute('aria-pressed',first=='mv');
  $('st-sum').textContent=withBase(sb,bname).replace(/^a/,'A')+'. The pictures show typical parts, and you can change every one.';
@@ -436,12 +468,12 @@ function draw(){if(slot=='gmt'&&base.mv!='nh34')slot='hands';
  if(foc)document.querySelector(`[data-k="${CSS.escape(foc)}"]`)?.focus({preventScroll:true});
  const H=of(slot).filter(p=>!fitsOk(p));$('hid').hidden=!H.length||all;if(H.length)$('hid').textContent=(H.length==1?'1 saved part is hidden because it doesn’t fit '+bname()+': ':H.length+' saved parts are hidden because they don’t fit '+bname()+': ')+H.map(p=>(p.name||'Untitled')+' ('+fit(p).why.replace(/\.$/,'')+')').join('; ')+'.';
  const p=parts.find(p=>p.id==c);$('fit').hidden=!p;
- if(p){$('fitn').textContent=p.name||'Untitled';$('fita').textContent=atLine(p).join('. ')||'No material, color or lume set. Choose Adjust to add them.';const F=fit(p);$('fitw2').textContent=F.why;$('fitw2').className=F.ok===0?'warn':'soft';$('fitq').textContent='Does it fit '+bname()+'?';$('fitu').value=['0','1'].includes(p.fitu?.[bkey()])?p.fitu[bkey()]:'';for(const k of['s','rot','x','y'])if(document.activeElement!==$('a-'+k))$('a-'+k).value=p.adj?.[k]??(k=='s'?1:0)}
+ if(p){$('fitn').textContent=p.name||'Untitled';$('fita').textContent=atLine(p).join('. ')||'No material, color or lume set. Choose Adjust to add them.';const F=fit(p);$('fitw2').textContent=F.why;const q=liveOf(p),co=costOf(p);$('fitp').innerHTML=[co&&esc(co+near(co)),q&&q.price!=p.price?esc('It was '+p.price+' when you added it'):'',esc(stockNote(q)),esc(pastOf(q))].filter(Boolean).map(t=>`<small class="soft">${t}</small>`).join('')+(p.sug?offerHtml(p.sug):'');$('wantw').hidden=price(co)==null;$('wantc').textContent=code(co)&&'('+code(co)+')';if(document.activeElement!==$('want'))$('want').value=p.want||'';$('fitw2').className=F.ok===0?'warn':'soft';$('fitq').textContent='Does it fit '+bname()+'?';$('fitu').value=['0','1'].includes(p.fitu?.[bkey()])?p.fitu[bkey()]:'';for(const k of['s','rot','x','y'])if(document.activeElement!==$('a-'+k))$('a-'+k).value=p.adj?.[k]??(k=='s'?1:0)}
  const sum={};
- const inc=kitNow(),mv=MV[base.mv];sum[code(mv.price)]=price(mv.price);
- $('list').innerHTML=`<div><span><span class="soft">Movement</span> <a href="${mv.link}" target="_blank" rel="noopener">${mv.n}</a>${mv.out?'<small class="warn">Out of stock at namokiMODS when last checked</small>':''}</span><b>${esc(mv.price)}</b></div>`+Object.keys(S).filter(s=>s=='seconds'?ownSec(full()):s=='gmt'?base.mv=='nh34':s!='shroud'||base.style=='tuna'||cur(s)!='none').map(s=>{const p=parts.find(p=>p.id==cur(s));const pr=p?price(p.price):null;if(pr!=null){const c=code(p.price);sum[c]=(sum[c]||0)+pr}
-  const nm=esc(s=='chapter'&&base.style=='fifty'&&standIn(s)?'Built into the case':label(s,cur(s))),F=p&&fit(p),nt=(F&&F.ok!==2&&F.why?`<small class="${F.ok===0?'warn':'soft'}">${esc(F.why)}</small>`:'')+(s=='seconds'&&p?`<small class="soft">${esc(secNote())}</small>`:'');return `<div><span><span class="soft">${S[s].n}</span> ${p&&/^https:\/\//.test(p.link||'')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${nm}</a>`:nm}${nt}</span><b>${pr!=null?esc(money(pr,code(p.price))):''}</b></div>`}).join('');
- const tot=Object.entries(sum).map(([c,v])=>money(v,c)).join(' + ');$('total').textContent=tot&&'Total '+tot;
+ const inc=kitNow(),mv=MV[base.mv];sum[code(mv.price)]=price(mv.price);drawCur();drawAlerts();
+ $('list').innerHTML=`<div><span><span class="soft">Movement</span> <a href="${mv.link}" target="_blank" rel="noopener">${mv.n}</a>${mv.out?'<small class="warn">Out of stock at namokiMODS when last checked</small>':''}${offerHtml('mv-'+base.mv)}</span><b>${esc(mv.price)}</b></div>`+Object.keys(S).filter(s=>s=='seconds'?ownSec(full()):s=='gmt'?base.mv=='nh34':s!='shroud'||base.style=='tuna'||cur(s)!='none').map(s=>{const p=parts.find(p=>p.id==cur(s));const co=costOf(p),pr=p?price(co):null,out=stockNote(liveOf(p));if(pr!=null){const c=code(co);sum[c]=(sum[c]||0)+pr}
+  const nm=esc(s=='chapter'&&base.style=='fifty'&&standIn(s)?'Built into the case':label(s,cur(s))),F=p&&fit(p),nt=(F&&F.ok!==2&&F.why?`<small class="${F.ok===0?'warn':'soft'}">${esc(F.why)}</small>`:'')+(s=='seconds'&&p?`<small class="soft">${esc(secNote())}</small>`:'')+(p&&shopOf(p)?`<small class="soft">${esc(shopOf(p))}</small>`:'')+(out?`<small class="warn">${esc(out)}</small>`:'')+(p?.sug?offerHtml(p.sug):'');return `<div><span><span class="soft">${S[s].n}</span> ${p&&/^https:\/\//.test(p.link||'')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${nm}</a>`:nm}${nt}</span><b>${pr!=null?esc(money(pr,code(co))):''}</b></div>`}).join('');
+ const E=Object.entries(sum),one=curr?E.map(([c,v])=>conv(v,c,curr)):[null],same=E.length==1&&E[0][0]==curr,tot=one.includes(null)?E.map(([c,v])=>money(v,c)).join(' + '):money(one.reduce((a,b)=>a+b,0),curr);$('total').textContent=tot&&(same||one.includes(null)?'Total ':'Total about ')+tot;
  drawSug();drawFound();drawBuilds();greet()}
 const secPart=()=>parts.find(p=>p.id==cur('seconds')),setPart=()=>parts.find(p=>p.id==cur('hands'));
 // what choosing a separate seconds hand means for the order
@@ -458,14 +490,14 @@ let tt;function toast(m,undo,word='Undo'){clearTimeout(tt);const t=$('toast'),b=
 /* popular parts on sale, published beside the page in parts/catalog.json */
 const has=c=>parts.some(p=>p.sug==c.id);
 const thumb=({th:[s,i,n]})=>`background-image:url(parts/thumbs-${s}.webp);background-position:${i%10/9*100}% ${n>1?(i/10|0)/(n-1)*100:0}%`; // ten to a row
-function drawSug(){const E=popular(slot),A=E.filter(onShow),L=A.filter(match),hid=E.length-A.length,t=base.style=='tuna';$('sugbox').hidden=!E.length;if(!E.length)return;
- $('sugh').textContent=A.length?(L.length<A.length?L.length+' of ':'')+A.length+' '+PL[slot]+' to buy':slot=='shroud'?(t?'The shroud comes with your case':ST[base.style].a[0].toUpperCase()+ST[base.style].a.slice(1)+' has no shroud'):'No '+PL[slot]+' to buy for '+ST[base.style].a;$('gocase').hidden=!(t&&slot=='shroud');
+function drawSug(){const E=popular(slot),A=E.filter(onShow),M=A.filter(match),L=sgList(M),hid=E.length-A.length,t=base.style=='tuna';$('sugbox').hidden=!E.length;if(!E.length)return;drawSg(M);
+ $('sugh').textContent=A.length?(L.length<A.length?L.length+' of ':'')+A.length+' '+PL[slot]+' to try':slot=='shroud'?(t?'The shroud comes with your case':ST[base.style].a[0].toUpperCase()+ST[base.style].a.slice(1)+' has no shroud'):'No '+PL[slot]+' to try for '+ST[base.style].a;$('gocase').hidden=!(t&&slot=='shroud');
  const good=L.filter(fitsOk),why=[...new Set(E.filter(c=>!fitsOk(c)).map(c=>fit(c).why))],drawn=L.some(c=>c.drawn);$('addall').hidden=!good.length;
  $('sugp').textContent=[t&&slot=='shroud'?'Every tuna case here includes its own shroud, so choose the shroud color under Case. Loose shrouds are only sold for genuine Seikos.':A.length?t&&slot=='case'?'Each one includes its tuna shroud and crown, and takes 28.5 mm dials unless noted. Listed shop by shop, because no shop publishes a sales ranking for these.':(A.some(c=>!c.fx?.kit&&c.fx?.top?.includes(base.style))?'Parts with '+ST[base.style].a+' look come first. ':'')+(slot!='seconds'&&slot!='gmt'&&A.some(c=>c.n<16)?'Numbered parts follow namokiMODS\u2019 best-seller order.':''):'',
-  hid?hid+(hid==1?' part is':' parts are')+' hidden because '+(hid==1?'it doesn\u2019t':'they don\u2019t')+' fit. '+(why.length==1?why[0]:''):'',A.length?(slot=='seconds'?'These are sold singly. Tokeilab\u2019s and Crystaltimes\u2019 prices were checked 1 January 2027. The others come from search listings, because those shops did not allow a direct check, so confirm their price and stock in the shop.':'Prices and stock checked 1 January 2027.'):'',drawn&&slot=='seconds'?'Tokeilab\u2019s and Crystaltimes\u2019 hands are cut from their real photos. The others are drawn from each listing\u2019s name and color, so the exact shape may differ.':drawn?'Shop photos here are angled, so '+(slot=='strap'?'the NATO previews are':'the previews are')+' drawn to match them.'+(t&&slot=='case'?' Choosing a case also shows the bezel, insert and chapter ring that come with it.':''):''].filter(Boolean).join(' ');
+  hid?hid+(hid==1?' part is':' parts are')+' hidden because '+(hid==1?'it doesn\u2019t':'they don\u2019t')+' fit. '+(why.length==1?why[0]:''):'',A.length?(slot=='seconds'?'These are sold singly. '+(PR.at?'Tokeilab\u2019s and Crystaltimes\u2019 prices were checked '+day(PR.at)+'. ':'')+'The others come from search listings, because those shops did not allow a direct check, so confirm their price and stock in the shop.':checked(A)):'',drawn&&slot=='seconds'?'Tokeilab\u2019s and Crystaltimes\u2019 hands are cut from their real photos. The others are drawn from each listing\u2019s name and color, so the exact shape may differ.':drawn?'Shop photos here are angled, so '+(slot=='strap'?'the NATO previews are':'the previews are')+' drawn to match them.'+(t&&slot=='case'?' Choosing a case also shows the bezel, insert and chapter ring that come with it.':''):''].filter(Boolean).join(' ');
  $('addall').disabled=busy||good.every(has);$('addall').textContent=good.every(has)?'All added':'Add all '+good.filter(c=>!has(c)).length;
  const f=document.activeElement?.dataset?.k;
- $('sug').innerHTML=L.map(c=>`<article class="${trial?.id==c.id?'on':''}"><button class="see" data-k="t-${esc(c.id)}" data-try="${esc(c.id)}" aria-label="Try ${esc(c.name)} on the watch"><i style="${thumb(c)}"></i>${(b=>b?`<b>${esc(b)}</b>`:'')(!c.fx?.kit&&c.fx?.top?.includes(base.style)?ST[base.style].n+' look':!c.fx?.kit&&slot!='shroud'&&slot!='seconds'&&slot!='gmt'&&c.n<16?c.n:'')}</button><div class="t"><strong>${esc(c.name)}</strong><span>${esc(c.price||'Price not checked')}</span>${atLine(c).map(t=>`<small>${esc(t)}</small>`).join('')}${c.fit?`<small><strong>${esc(c.fit)}</strong></small>`:''}${(F=>F.ok!==2&&F.why?`<small class="${F.ok===0?'warn':''}">${esc(F.why)}</small>`:'')(fit(c))}<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.shop)}</a><button data-k="a-${esc(c.id)}" data-add="${esc(c.id)}" ${has(c)||busy?'disabled':''}>${has(c)?'Added':'Add'}</button></div></article>`).join('');
+ $('sug').innerHTML=L.map(c=>`<article class="${trial?.id==c.id?'on':''}"><button class="see" data-k="t-${esc(c.id)}" data-try="${esc(c.id)}" aria-label="Try ${esc(c.name)} on the watch"><i style="${thumb(c)}"></i>${(b=>b?`<b>${esc(b)}</b>`:'')(!c.fx?.kit&&c.fx?.top?.includes(base.style)?ST[base.style].n+' look':!c.fx?.kit&&slot!='shroud'&&slot!='seconds'&&slot!='gmt'&&c.n<16?c.n:'')}</button><div class="t"><strong>${esc(c.name)}</strong><span>${esc((c.price||'Price not checked')+near(c.price))}</span>${(t=>t?`<small class="warn">${esc(t)}</small>`:'')(stockNote(PR.parts[c.id]))}${offerHtml(c.id)}${atLine(c).map(t=>`<small>${esc(t)}</small>`).join('')}${c.fit?`<small><strong>${esc(c.fit)}</strong></small>`:''}${(F=>F.ok!==2&&F.why?`<small class="${F.ok===0?'warn':''}">${esc(F.why)}</small>`:'')(fit(c))}<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.shop)}</a><button data-k="a-${esc(c.id)}" data-add="${esc(c.id)}" ${has(c)||busy?'disabled':''}>${has(c)?'Added':'Add'}</button></div></article>`).join('');
  if(f&&/^[ta]-/.test(f))document.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus({preventScroll:true})}
 let busy=false;
 const rowOf=(c,i=0)=>({id:rid(),slot:c.slot,name:c.name,price:c.price,link:c.link,sug:c.id,file:c.file,attr:c.attr||{},span:c.span,adj:{x:0,y:0,s:1,rot:0},at:Date.now()-i,
@@ -477,8 +509,8 @@ async function addSug(L){if(!ready()||busy)return;busy=true;draw();let n=0,sw=[]
 $('sug').onclick=e=>{const t=e.target.closest('[data-try]'),a=e.target.closest('[data-add]');
  if(t){const c=cat.find(c=>c.id==t.dataset.try);trial=trial?.id==c.id?null:c;draw()}
  if(a)addSug(cat.filter(c=>c.id==a.dataset.add))};
-$('addall').onclick=()=>addSug(popular(slot).filter(c=>match(c)&&fitsOk(c)));
-fetch('parts/catalog.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(j=>{cat=j.filter(c=>S[c.slot]).map(c=>({...c,file:'parts/'+(c.f||c.id)+'.webp'}));openHash();draw()}).catch(()=>toast('The list of popular parts could not be loaded. Reload to try again.'));
+$('addall').onclick=()=>addSug(sgList(popular(slot).filter(c=>match(c)&&fitsOk(c))));
+Promise.all([fetch('parts/catalog.json').then(r=>{if(!r.ok)throw Error();return r.json()}),fetch('parts/prices.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([j,pr])=>{if(pr?.parts)PR=pr;cat=j.filter(c=>S[c.slot]).map(c=>({...c,price:PR.parts[c.id]?.price||c.price,file:'parts/'+(c.f||c.id)+'.webp'}));openHash();draw()}).catch(()=>toast('The list of popular parts could not be loaded. Reload to try again.'));
 
 /* Claude searches the shops */
 let web=null,wctl=null,found=ls.get('found',{});const https=u=>/^https:\/\//i.test(u||'');
@@ -738,7 +770,7 @@ const myName=()=>$('bname').value.trim()||bname().replace(/^an? /,''),onSite=()=
 function offer(title,note,text){$('sh-p').textContent=note;$('sh-t').value=text;$('sh-c').textContent='Copy';shMode(title,'out');$('sh-t').focus();$('sh-t').select()}
 $('share').onclick=()=>{const c=packBuild(myName(),base,full());offer('Share this build',onSite()?'Anyone with this link can see the build and start from it. Parts you added yourself show as a name, price and link.':'Send this code. The other person pastes it under Open a shared build. Parts you added yourself show as a name, price and link.',onSite()?location.origin+location.pathname+'#b='+c:c)};
 // a list that reads well in a forum post, with links that Reddit understands
-function listText(){const mv=MV[base.mv],L=[['Movement',mv.n,mv.price,mv.link]];for(const s of Object.keys(S)){const p=parts.find(p=>p.id==cur(s));if(p)L.push([S[s].n,p.name||'Untitled',p.price,https(p.link)?p.link:''])}
+function listText(){const mv=MV[base.mv],L=[['Movement',mv.n,mv.price,mv.link]];for(const s of Object.keys(S)){const p=parts.find(p=>p.id==cur(s));if(p)L.push([S[s].n,p.name||'Untitled',costOf(p),https(p.link)?p.link:''])}
  const c=x=>String(x||'').replace(/[|\[\]\n]/g,' ');return'**'+c(myName())+'** ('+bname().replace(/^an? /,'')+')\n\n| Part | Choice | Price |\n|:--|:--|--:|\n'+L.map(([a,n,p,l])=>`| ${a} | ${l?`[${c(n)}](${l})`:c(n)} | ${c(p)} |`).join('\n')+($('total').textContent?'\n\n'+$('total').textContent:'')+(onSite()?'\n\n[Open this build]('+location.origin+location.pathname+'#b='+packBuild(myName(),base,full())+')':'')}
 $('copyl').onclick=()=>offer('Parts list','Paste this into Reddit or a forum that reads Markdown.',listText());
 $('sh-c').onclick=async()=>{const t=$('sh-t');t.select();let ok=true;try{await navigator.clipboard.writeText(t.value)}catch{ok=document.execCommand('copy')}$('sh-c').textContent=ok?'Copied':'Press Ctrl+C or \u2318C to copy'};
