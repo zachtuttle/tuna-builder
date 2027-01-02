@@ -8,7 +8,11 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
 - The user's saved parts and builds live in the artifact's database, not in this repo. They must keep loading: never rename catalogue ids, because saved parts point to them through `sug`. That is why tuna cases have `shroud-NN` ids.
 - The page's security policy blocks remote images and fetches, so every picture must be a file in `site/parts`.
 
+## Current work
+`docs/PLAN.md` lists the steps for making this more like PCPartPicker and hosting it. Start there when asked to continue. `docs/HOSTING.md` compares hosts; the owner has not chosen one.
+
 ## Layout
+- `site/store.js`: saves parts, builds and photos in the browser when the page is not on claude.ai.
 - `site/index.html`: the whole app. Main pieces: `ST` (styles), `MV` (movements), `fit(p)` (does a part fit), `boxOf`/`incOf` (pieces that come with a case), `pickOf` (choosing a part), `GROUPS`/`ABOUT` (case types on the start screen and style menu), `TYP`/`MVTYP` (typical parts for each), `GM`/`GS`/`WANT` (the guide: pros, cons and fit), `watch()` and `compose()` (drawing; change both together).
 - `site/parts/catalog.json`: one line per part. `fx` holds fit facts; `fx.inc` is what comes in the box and `fx.box` names its pictures. Written by `tools/catalog.py`, so edit that, not the JSON.
 - `tools/`: run from inside that folder with `../.venv/bin/python`.
@@ -20,7 +24,7 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
   - Layers in git were drawn on a Mac. Redrawing inserts on Linux uses a different font, so compare before committing.
 
 ## Testing
-- `./setup.sh` once, then `test/run.sh`. It runs five headless-Chrome tests at once. Read the logs and screenshots in `test/shots` too: the script only catches errors and timeouts.
+- `./setup.sh` once, then `test/run.sh`. It runs the headless-Chrome tests at once; `share.mjs` covers the page away from claude.ai. Read the logs and screenshots in `test/shots` too: the script only catches errors and timeouts.
 - Web search and saving are faked in the tests.
 
 ## This repo is public

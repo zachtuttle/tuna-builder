@@ -71,6 +71,7 @@ input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-rad
 .cards button{padding:0;overflow:hidden;text-align:left;border-width:2px;display:flex;flex-direction:column;justify-content:flex-start}.cards [aria-pressed=true]{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot)}
 .cards .w{width:100%;background:var(--stage)}.cards span{display:grid;gap:2px;padding:8px 10px;line-height:1.25}.cards small{font-size:13px;font-weight:500;color:var(--soft)}
 .start footer{position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:1px solid var(--line);margin:0 -20px;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.start footer p{flex:1 1 240px}
+.shv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.shv .w{width:100%;background:var(--stage);border-radius:8px}#shd textarea{width:100%;box-sizing:border-box;font:15px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;resize:vertical}#sh-out,#sh-in,#sh-v{display:grid;gap:10px;justify-items:start}#sh-v>*{width:100%}@media(max-width:640px){.shv{grid-template-columns:minmax(0,1fr)}}
 .guide{padding:20px;display:grid;gap:26px}.guide section{display:grid;gap:12px}.guide h3{font-size:20px;line-height:1.15;margin:0}.guide h4{font-size:17px;margin:0}.guide h5{font-size:15px;margin:6px 0 0}.guide p,.guide li{max-width:72ch}.guide ul,.guide ol{margin:0;padding-left:20px;display:grid;gap:5px}
 .guide a{color:var(--hotink)}.want{display:grid;gap:0}.want div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .gd{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}.gd .two{gap:8px 24px}.tag{border-radius:4px;padding:2px 8px;font-size:14px;font-weight:600;background:var(--tile)}.tag.y{background:light-dark(#d8eedd,#1f4a2c)}.tag.n{background:light-dark(#fbdfd3,#5a2714)}
@@ -117,8 +118,10 @@ input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-rad
   <label id="fullw" hidden><input type="checkbox" id="findfull">Only kits with case, bezel and crown included</label>
   <p class="soft" id="findmsg" role="status"></p><div class="find" id="found"></div></div>
  <div class="box"><div class="top"><h2>This build</h2><strong id="total"></strong></div><div class="list" id="list"></div>
-  <form class="row" id="saveb" style="flex-wrap:nowrap"><input type="text" id="bname" placeholder="Name this build" aria-label="Build name" maxlength="60"><button class="go" id="bsave">Save build</button></form></div>
- <div class="box"><h2>Saved builds</h2><p class="soft" id="nob">Save a combination and it appears here, so you can flip between whole watches.</p><div class="builds" id="builds"></div></div>
+  <form class="row" id="saveb" style="flex-wrap:nowrap"><input type="text" id="bname" placeholder="Name this build" aria-label="Build name" maxlength="60"><button class="go" id="bsave">Save build</button></form>
+  <div class="row"><button id="share" type="button">Share build</button><button id="copyl" type="button">Copy parts list</button><button id="openl" type="button">Open a shared build</button></div></div>
+ <div class="box"><h2>Saved builds</h2><p class="soft" id="nob">Save a combination and it appears here, so you can flip between whole watches.</p><div class="builds" id="builds"></div>
+  <p class="soft" id="where"></p><div class="row"><button id="bkup" type="button">Save a backup</button><button id="bkin" type="button">Load a backup</button><input type="file" id="bkf" accept=".json,application/json" hidden></div></div>
 </section>
 </main>
 <dialog id="dlg" aria-labelledby="edt"><form class="ed" id="edf">
@@ -175,7 +178,14 @@ input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-rad
  <section id="gd-mv"><h3>Movements</h3></section><section id="gd-st"><h3>Case types</h3></section>
  <section><h3>Where this comes from</h3><p class="soft">Collected 1 January 2027 from <a href="https://calibercorner.com/seiko-nh-caliber-differences/" target="_blank" rel="noopener">Caliber Corner</a>, <a href="https://www.namokimods.com/blogs/namokitimes/seiko-mod-movements-explained-nh-vk-miyota-and-what-to-use-in-2026" target="_blank" rel="noopener">namokiMODS</a>, <a href="https://watchdesignlab.com/guides/miyota-8215-vs-nh35/" target="_blank" rel="noopener">Watch Design Lab</a>, <a href="https://rotatewatches.com/blogs/blog/seiko-mod-parts-compatibility" target="_blank" rel="noopener">Rotate</a> and <a href="https://diywatch.club/en/blog/parts-compatibility-for-seiko-mod" target="_blank" rel="noopener">DIY Watch Club</a>. Several of them sell parts. Case notes use the listings in this builder. Always check the listing of the exact part.</p></section>
 </div></dialog>
+<dialog id="shd" aria-labelledby="shh"><div class="start" style="padding-bottom:20px">
+ <div class="top"><h2 id="shh"></h2><button type="button" id="sh-x">Close</button></div>
+ <div id="sh-out"><p class="soft" id="sh-p"></p><textarea id="sh-t" rows="5" readonly aria-label="Text to copy"></textarea><button class="go" type="button" id="sh-c">Copy</button></div>
+ <form id="sh-in"><label class="f" for="sh-i">Paste a build link or code</label><textarea id="sh-i" rows="4"></textarea><p id="sh-e" class="warn" role="alert"></p><button class="go">Open build</button></form>
+ <div id="sh-v"><div class="shv"><div id="sh-w"></div><div class="list" id="sh-l"></div></div><p class="soft" id="sh-n"></p><div class="row"><button class="go" type="button" id="sh-u">Use this build</button></div></div>
+</div></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+<script src="store.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -217,7 +227,8 @@ const DR={
   return `<g transform="rotate(304)">${H}</g><g transform="rotate(54)">${M}</g>${hm?'':`<g transform="rotate(200)"><path d="M0 4V-12.6" stroke="${h.c}" stroke-width=".3"/><circle cy="-9" r=".8" fill="${L}"/></g>`}<circle r="1.1" fill="${h.c}"/><circle r=".35" fill="#333"/>`}
 };
 const svg=(s,id,box='-32 -32 64 64')=>`<svg viewBox="${box}" aria-hidden="true">${DR[s](id)}</svg>`;
-const url=p=>p.local||(p.img?'/_blob/'+encodeURIComponent(p.img):p.file); // file: a ready-made layer published with the page
+let imgUrl=i=>'/_blob/'+encodeURIComponent(i); // changes when photos are kept in this browser
+const url=p=>p.local||(p.img?imgUrl(p.img):p.file); // file: a ready-made layer published with the page
 // a separate seconds hand (or none) replaces the one in the set: catalogue sets have a second picture without it, photos do not
 const ownSec=pk=>!!pk?.seconds&&pk.seconds!='set',bare=p=>!p.local&&!p.img&&/^parts\/hands-\d+\.webp$/.test(p.file||''),handsUrl=(p,hm)=>hm&&bare(p)?p.file.replace('.webp','-hm.webp'):url(p);
 const num=(v,d)=>Number.isFinite(+v)?+v:d;
@@ -352,7 +363,7 @@ function drawStart(){const el=(t,x)=>{const e=document.createElement(t);if(x)e.t
  if(foc)$('st-body').querySelector(foc.style?`[data-style="${foc.style}"]`:`[data-mv="${foc.mv}"]`)?.focus({preventScroll:true})}
 function openStart(){if(!cat.length)return toast('The list of popular parts is still loading. Try again in a moment.');sb={style:base.style,mv:base.mv};drawStart();$('start').showModal();$('start').scrollTop=0}
 // a first visit with nothing saved opens the start screen once
-function greet(){if(!cat.length||mode=='wait'||parts.length||builds.length||ls.get('base',null)||ls.get('asked',0))return;ls.set('asked',1);openStart()}
+function greet(){if(!cat.length||mode=='wait'||$('shd').open||parts.length||builds.length||ls.get('base',null)||ls.get('asked',0))return;ls.set('asked',1);openStart()}
 async function begin(every){if(!ready()||busy)return;const b0={...base},p0={...picks};$('start').close();base={...sb};ls.set('base',base);const key=pkey(),old=b0.style==base.style?p0:ls.get(key,null);
  const undo=()=>{ls.set(key,old);base=b0;ls.set('base',base);picks=ls.get(pkey(),{});trial=null;draw()};
  picks={};savePicks();trial=null;pend=null;filt={};$('findmsg').textContent='';busy=true;setSlot('case');
@@ -467,7 +478,7 @@ $('sug').onclick=e=>{const t=e.target.closest('[data-try]'),a=e.target.closest('
  if(t){const c=cat.find(c=>c.id==t.dataset.try);trial=trial?.id==c.id?null:c;draw()}
  if(a)addSug(cat.filter(c=>c.id==a.dataset.add))};
 $('addall').onclick=()=>addSug(popular(slot).filter(c=>match(c)&&fitsOk(c)));
-fetch('parts/catalog.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(j=>{cat=j.filter(c=>S[c.slot]).map(c=>({...c,file:'parts/'+(c.f||c.id)+'.webp'}));draw()}).catch(()=>toast('The list of popular parts could not be loaded. Reload to try again.'));
+fetch('parts/catalog.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(j=>{cat=j.filter(c=>S[c.slot]).map(c=>({...c,file:'parts/'+(c.f||c.id)+'.webp'}));openHash();draw()}).catch(()=>toast('The list of popular parts could not be loaded. Reload to try again.'));
 
 /* Claude searches the shops */
 let web=null,wctl=null,found=ls.get('found',{});const https=u=>/^https:\/\//i.test(u||'');
@@ -507,12 +518,13 @@ const ready=()=>{if(mode=='wait'){toast('Still connecting to your saved parts. T
 async function connect(){
  const use=async n=>{try{return await window.claude.use(n)}catch{return null}};
  const off=m=>{if(mode=='cloud'&&loaded)return;mode='memory';$('status').textContent=m;$('status').hidden=false};
- if(!window.claude?.use)return off('Saving is unavailable here, so parts last only until you close this page.');
- const t=setTimeout(()=>{if(mode=='wait')$('status').textContent='Still connecting to your saved parts…'},10000);
- [db,assets]=await Promise.all([use('db'),use('assets')]);clearTimeout(t);
- if(!db||!assets)return off('Saving is unavailable here, so parts last only until you close this page. Sign in as the owner to save.');
- const seen={};
+ const seen={},own=!window.claude?.use;
  const sub=(col,f)=>db.collection(col).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.at||0)-(a.at||0)));seen[col]=1;if(seen.parts&&seen.builds){mode='cloud';loaded=true;$('status').hidden=true}draw()},e=>{$('status').hidden=false;$('status').textContent='Could not load saved '+col+': '+(e?.message||'unknown error')+'. Reload to try again.'});
+ if(own){try{const s=await window.openStore();db=s.db;assets=s.assets;imgUrl=s.url}catch{return off('This browser does not allow saving here, so parts last only until you close this page.')}
+  $('where').textContent='Your parts and builds are saved in this browser only. Save a backup to keep them safe or move them to another device.'}
+ else{const t=setTimeout(()=>{if(mode=='wait')$('status').textContent='Still connecting to your saved parts…'},10000);
+ [db,assets]=await Promise.all([use('db'),use('assets')]);clearTimeout(t)}
+ if(!db||!assets)return off('Saving is unavailable here, so parts last only until you close this page. Sign in as the owner to save.');
  sub('parts',r=>parts=r.filter(p=>S[p.slot]));sub('builds',r=>builds=r)}
 
 /* photo editor */
@@ -691,13 +703,68 @@ const sel=()=>parts.find(p=>p.id==cur(slot));
 $('fitu').onchange=async e=>{const p=sel();if(!p)return;const v=e.target.value,u={...p.fitu};if(v)u[bkey()]=v;else delete u[bkey()];try{await put('parts',{...p,fitu:u});if(v=='0'&&!all)toast(p.name+' is now hidden for this build',()=>put('parts',p).catch(fail))}catch(x){fail(x);draw()}};
 for(const k of['s','rot','x','y']){const i=$('a-'+k);i.oninput=()=>{const p=sel();if(!p)return;p.adj={x:0,y:0,s:1,rot:0,...p.adj,[k]:+i.value};const im=$('hold').querySelector(`img[data-slot="${slot}"]`);if(im)place(im,slot,p.span,p.adj)};i.onchange=()=>{const p=sel();if(p)put('parts',p).catch(fail)}}
 $('a-reset').onclick=()=>{const p=sel();if(p)put('parts',{...p,adj:{x:0,y:0,s:1,rot:0}}).catch(fail)};
-$('edit').onclick=async()=>{const p=sel();if(!p)return;try{let b=p.localOrig;if(!b){const r=await fetch(p.orig?'/_blob/'+encodeURIComponent(p.orig):p.file);if(!r.ok)throw Error();b=await r.blob()}openPhoto(b,p)}catch{toast('The original photo could not be loaded. Paste it again as a new part.')}};
+$('edit').onclick=async()=>{const p=sel();if(!p)return;try{let b=p.localOrig;if(!b){const r=await fetch(p.orig?imgUrl(p.orig):p.file);if(!r.ok)throw Error();b=await r.blob()}openPhoto(b,p)}catch{toast('The original photo could not be loaded. Paste it again as a new part.')}};
 $('del').onclick=async()=>{const p=sel();if(!p)return;try{await drop('parts',p.id);let un=false;toast(p.name+' deleted',()=>{un=true;picks[p.slot]=p.id;put('parts',p).catch(fail)});
  if(mode=='cloud')setTimeout(()=>{if(!un)[p.img,p.orig].forEach(i=>i&&assets.delete(i).catch(()=>{}))},9000)}catch(x){fail(x)}};
 $('saveb').onsubmit=async e=>{e.preventDefault();if(!ready())return;$('bsave').disabled=true;const n=$('bname').value.trim()||'Build '+(builds.length+1);try{await put('builds',{id:rid(),name:n,picks:full(),style:base.style,mv:base.mv,at:Date.now()});$('bname').value='';toast(n+' saved')}catch(x){fail(x)}$('bsave').disabled=false};
 $('builds').onclick=async e=>{const o=e.target.closest('[data-b]'),x=e.target.closest('[data-x]');
  if(o){const b=builds.find(b=>b.id==o.dataset.b);base={style:ST[b.style]?b.style:'tuna',mv:MV[b.mv]?b.mv:'nh35'};ls.set('base',base);picks={...b.picks};savePicks();draw();toast('Showing '+b.name)}
  if(x){const b=builds.find(b=>b.id==x.dataset.x);try{await drop('builds',b.id);toast(b.name+' deleted',()=>put('builds',b).catch(fail))}catch(y){fail(y)}}};
+
+/* share a build: the code holds every choice, so nothing is stored anywhere. Own parts travel as name, price and link, without their photo */
+const b64={to:s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),from:s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
+function packBuild(name,b,pk){const p={};for(const s of Z){const v=pk[s];if(!v||v=='drawn'||s=='seconds'&&v=='set'||s=='gmt'&&v=='none')continue;const q=parts.find(p=>p.id==v);p[s]=q?q.sug||[q.name||'',q.price||'',https(q.link)?q.link:'']:v}
+ return b64.to(JSON.stringify({v:1,n:name||'',s:b.style,m:b.mv,p}))}
+// Reads a code or link from anyone, so nothing in it is trusted: unknown parts and styles are dropped.
+function readBuild(t){let j;try{j=JSON.parse(b64.from(String(t).trim().replace(/^.*#b=/s,'')))}catch{return null}
+ if(j?.v!==1||!Object.hasOwn(ST,j.s)||!Object.hasOwn(MV,j.m)||!j.p||typeof j.p!='object')return null;
+ const o={name:String(j.n||'').slice(0,60),style:j.s,mv:j.m,rows:[],picks:{},own:[],lost:0};
+ for(const s of Z){const v=j.p[s];if(v==null)continue;
+  if(Array.isArray(v)){const[n,pr,l]=v.map(x=>String(x??''));o.own.push({slot:s,name:n.slice(0,80),price:pr.slice(0,30),link:https(l)?l.slice(0,500):''});continue}
+  const c=cat.find(c=>c.id===v&&c.slot==s);if(c){const r={...rowOf(c),id:'shared-'+c.id};o.rows.push(r);o.picks[s]=r.id}
+  else if(v==='none'||s=='hands'&&Object.hasOwn(HANDS,v))o.picks[s]=v;else o.lost++}
+ return o}
+const withParts=(rows,f)=>{const was=parts;parts=[...rows,...parts];try{return f()}finally{parts=was}};
+function pictureOf(o){return withParts(o.rows,()=>withBase({style:o.style,mv:o.mv},()=>{const d={};for(const s of Z)d[s]=o.picks[s]??(s=='seconds'?'set':s=='hands'?'d-tuna-steel':s=='gmt'||s=='shroud'&&o.style!='tuna'?'none':'drawn');return watch(d)}))}
+function shMode(t,m){$('shh').textContent=t;for(const k of['out','in','v'])$('sh-'+k).hidden=k!=m;if(!$('shd').open)$('shd').showModal()}
+let shown2=null;
+function viewBuild(o){shown2=o;shMode(o.name||'Shared build','v');$('sh-w').replaceChildren(pictureOf(o));
+ const L=[{k:'Movement',name:MV[o.mv].n,price:MV[o.mv].price,link:MV[o.mv].link},...o.rows.map(r=>({k:S[r.slot].n,...r})),...o.own.map(r=>({k:S[r.slot].n,...r,mine:1}))];
+ $('sh-l').innerHTML=L.map(r=>`<div><span><span class="soft">${r.k}</span> ${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.mine?'<small class="soft">Their own part, so it has no picture here</small>':''}</span><b>${esc(r.price)}</b></div>`).join('');
+ $('sh-n').textContent=withBase({style:o.style,mv:o.mv},bname).replace(/^a/,'A')+'.'+(o.lost?' '+o.lost+(o.lost==1?' part is':' parts are')+' no longer in the catalogue.':'')+' Using it replaces your current choices. Your saved builds stay.'}
+function openHash(){const m=/#b=([\w-]+)/.exec(location.hash);if(!m||!cat.length)return;const o=readBuild(m[1]);history.replaceState(null,'',location.pathname+location.search);if(o)viewBuild(o);else toast('That build link is damaged or too old to open.')}
+addEventListener('hashchange',openHash);
+const myName=()=>$('bname').value.trim()||bname().replace(/^an? /,''),onSite=()=>!window.claude?.use&&/^http/.test(location.protocol);
+function offer(title,note,text){$('sh-p').textContent=note;$('sh-t').value=text;$('sh-c').textContent='Copy';shMode(title,'out');$('sh-t').focus();$('sh-t').select()}
+$('share').onclick=()=>{const c=packBuild(myName(),base,full());offer('Share this build',onSite()?'Anyone with this link can see the build and start from it. Parts you added yourself show as a name, price and link.':'Send this code. The other person pastes it under Open a shared build. Parts you added yourself show as a name, price and link.',onSite()?location.origin+location.pathname+'#b='+c:c)};
+// a list that reads well in a forum post, with links that Reddit understands
+function listText(){const mv=MV[base.mv],L=[['Movement',mv.n,mv.price,mv.link]];for(const s of Object.keys(S)){const p=parts.find(p=>p.id==cur(s));if(p)L.push([S[s].n,p.name||'Untitled',p.price,https(p.link)?p.link:''])}
+ const c=x=>String(x||'').replace(/[|\[\]\n]/g,' ');return'**'+c(myName())+'** ('+bname().replace(/^an? /,'')+')\n\n| Part | Choice | Price |\n|:--|:--|--:|\n'+L.map(([a,n,p,l])=>`| ${a} | ${l?`[${c(n)}](${l})`:c(n)} | ${c(p)} |`).join('\n')+($('total').textContent?'\n\n'+$('total').textContent:'')+(onSite()?'\n\n[Open this build]('+location.origin+location.pathname+'#b='+packBuild(myName(),base,full())+')':'')}
+$('copyl').onclick=()=>offer('Parts list','Paste this into Reddit or a forum that reads Markdown.',listText());
+$('sh-c').onclick=async()=>{const t=$('sh-t');t.select();let ok=true;try{await navigator.clipboard.writeText(t.value)}catch{ok=document.execCommand('copy')}$('sh-c').textContent=ok?'Copied':'Press Ctrl+C or \u2318C to copy'};
+$('openl').onclick=()=>{$('sh-e').textContent='';$('sh-i').value='';shMode('Open a shared build','in')};
+$('sh-in').onsubmit=e=>{e.preventDefault();if(!cat.length)return $('sh-e').textContent='The list of parts is still loading. Try again in a moment.';const o=readBuild($('sh-i').value);if(o)viewBuild(o);else $('sh-e').textContent='That is not a build link or code. Copy the whole text and try again.'};
+$('sh-x').onclick=()=>$('shd').close();
+$('sh-u').onclick=async()=>{if(!ready()||busy||!shown2)return;const o=shown2,b0={...base},key0=pkey(),p0={...picks};busy=true;
+ try{const np={};for(const[s,v]of Object.entries(o.picks)){const r=o.rows.find(r=>r.id==v);if(!r){np[s]=v;continue}let p=parts.find(p=>p.sug==r.sug);if(!p){p={...r,id:rid()};await put('parts',p)}np[s]=p.id}
+  base={style:o.style,mv:o.mv};ls.set('base',base);const key=pkey(),old=ls.get(key,null);picks=np;savePicks();trial=null;ls.set('asked',1);$('shd').close();$('bname').value=o.name;
+  toast('Now showing '+(o.name||'the shared build'),()=>{ls.set(key,old);base=b0;ls.set('base',base);ls.set(key0,p0);picks=p0;draw()})}
+ catch(e){toast('Could not save: '+(e?.message||'unknown error'))}busy=false;draw()};
+
+/* backup: one file with every part, photo and build */
+const asData=async u=>{const b=await(await fetch(u)).blob();return new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)})};
+$('bkup').onclick=async()=>{if(!ready())return;try{const files={};for(const p of parts)for(const i of[p.img,p.orig])if(i&&!files[i])files[i]=await asData(imgUrl(i));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'seiko-mod-builder',v:1,parts:parts.map(({local,localOrig,...p})=>p),builds,files})],{type:'application/json'}));a.download='seiko-mod-builder-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);toast('Backup saved to your downloads')}catch(e){toast('Could not make the backup: '+(e?.message||'unknown error'))}};
+$('bkin').onclick=()=>$('bkf').click();
+$('bkf').onchange=async()=>{const f=$('bkf').files[0];$('bkf').value='';if(!f||!ready()||busy)return;busy=true;let n=0,m=0;
+ try{let j;try{j=JSON.parse(await f.text())}catch{}if(j?.app!='seiko-mod-builder'||j.v!==1||!Array.isArray(j.parts)||!Array.isArray(j.builds))throw Error('this is not a backup from this page');
+  if(mode!='cloud')throw Error('saving is not available here');
+  for(const p of j.parts){if(!S[p?.slot]||typeof p.id!='string'||parts.some(q=>q.id==p.id))continue;const q={...p};delete q.file;const c=p.sug&&cat.find(c=>c.id==p.sug);if(c)q.file=c.file;if(!https(q.link))q.link='';
+   for(const k of['img','orig'])if(q[k]){const d=j.files?.[q[k]];if(/^data:image\/(webp|png|jpeg);base64,/.test(d||''))q[k]=(await assets.upload(await(await fetch(d)).blob())).id;else delete q[k]}
+   if(!q.img&&!q.file)continue;await put('parts',q);n++}
+  for(const b of j.builds)if(typeof b?.id=='string'&&b.picks&&typeof b.picks=='object'&&!builds.some(x=>x.id==b.id)){await put('builds',b);m++}
+  toast(n+' parts and '+m+' builds added from the backup')}catch(e){toast('Could not load it: '+(e?.message||'unknown error'))}busy=false;draw()};
+
 const BG=[['#7fa3ab','Sea'],['#f2f3f1','White'],['#c9b594','Sand'],['#59666b','Slate']];if(!BG.some(b=>b[0]==bg))bg=BG[0][0];
 const dbg=()=>$('bgs').innerHTML=BG.map(([c,n])=>`<button class="sw" data-c="${c}" aria-label="${n} backdrop" aria-pressed="${c==bg}"><i style="background:${c}"></i></button>`).join('');
 $('bgs').onclick=e=>{const b=e.target.closest('[data-c]');if(b){bg=b.dataset.c;ls.set('bg',bg);dbg();draw()}};

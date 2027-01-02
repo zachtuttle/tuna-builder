@@ -12,13 +12,13 @@ You can build around an NH35 (date), NH36 (day and date), NH34 (GMT) or NH70 (sk
 
 ## Open it
 
-The page is built to run as a claude.ai artifact, where it can save your parts and search shops. You can also run it on your own computer:
+The page runs on claude.ai or as plain files on any web server. To run it on your own computer:
 
 ```
 python3 -m http.server -d site 8080
 ```
 
-Then open http://localhost:8080. Run this way, everything works except two things: parts and builds you add are lost when you close or reload the page, and Claude's shop search and photo fitting are not available.
+Then open http://localhost:8080. Your parts and builds are saved in that browser, and **Save a backup** makes a file you can load on another device. Claude's shop search and photo fitting only work on claude.ai.
 
 ## Use it
 
@@ -30,6 +30,8 @@ Then open http://localhost:8080. Run this way, everything works except two thing
 6. **Add your own parts.** Copy a product photo and paste it into the page, drop in a file, or use **Choose photo**. Then trim and line it up.
 7. **Check the cost.** **This build** lists every part with its price and shop link. Totals are kept separate for each currency.
 8. **Save it.** Name the build and choose **Save build**, so you can compare whole watches.
+
+9. **Share it.** **Share build** gives a link that holds the whole build, or a code if the page is on claude.ai. **Copy parts list** makes a table to paste into Reddit or a forum.
 
 ## Good to know
 

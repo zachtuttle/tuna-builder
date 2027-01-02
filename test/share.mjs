@@ -1,0 +1,42 @@
+import {ROOT,CHROME,PROF,WebSocket} from './env.mjs';
+import {spawn} from 'child_process';import fs from 'fs';import http from 'http';import path from 'path';
+const T={'.html':'text/html','.json':'application/json','.webp':'image/webp','.js':'text/javascript'};
+const sv=http.createServer((q,r)=>{const f=path.join(ROOT,'site',decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(b)})}).listen(8797);
+const ch=spawn(CHROME,['--headless=new','--no-sandbox','--remote-debugging-port=9383','--user-data-dir='+PROF,'--no-first-run','about:blank'],{stdio:'ignore'});
+const Z=ms=>new Promise(r=>setTimeout(r,ms));const end=()=>{ch.kill();try{fs.rmSync(PROF,{recursive:true,force:true,maxRetries:5})}catch{}sv.close();process.exit()};setTimeout(()=>{console.log('TIMEOUT');end()},90000);
+let tg;for(let i=0;i<120&&!tg;i++){await Z(250);try{tg=(await(await fetch('http://127.0.0.1:9383/json')).json()).find(t=>t.type=='page')}catch{}}
+const ws=new WebSocket(tg.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const P={};
+ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id)P[d.id]?.(d);else if(d.method=='Runtime.exceptionThrown')console.log('EXC',d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text)};
+const C=(method,params={})=>new Promise(r=>{P[++id]=r;ws.send(JSON.stringify({id,method,params}))});
+const E=async x=>{const r=await C('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});return r.result.exceptionDetails?'ERR '+r.result.exceptionDetails.exception.description:r.result.result.value};
+const shot=async n=>{const r=await C('Page.captureScreenshot',{format:'png'});fs.writeFileSync(ROOT+'/test/shots/'+n,Buffer.from(r.result.data,'base64'))};
+await C('Runtime.enable');await C('Page.enable');
+await C('Emulation.setDeviceMetricsOverride',{width:1280,height:1700,deviceScaleFactor:1,mobile:false});
+await C('Page.navigate',{url:'http://127.0.0.1:8797/'});await Z(1500);
+// The page away from claude.ai: saving in the browser, share links, lists and backups.
+const $='document.getElementById',ck=i=>E(`${$}('${i}').click()`),ok=(n,v)=>console.log(v===true?'ok  ':'ERR ',n,v===true?'':JSON.stringify(v));
+const pics=()=>E(`[...document.querySelectorAll('#hold img')].map(i=>i.dataset.slot+':'+i.getAttribute('src').replace(/^blob.*/,'blob')+':'+i.naturalWidth).join(' ')`),until=async(n,x)=>{for(let i=0;i<80;i++){await Z(50);if(await E(x)===true)return ok(n,true)}ok(n,'never happened: '+x)};
+await until('a first visit opens the start screen',`${$}('start').open`);ok('status is hidden',await E(`${$}('status').hidden`));
+await E(`document.querySelector('#st-body [data-style=sub]').click()`);await ck('st-go');await until('the build is filled',`!${$}('fill').disabled&&document.querySelectorAll('#hold img').length>=7`);
+await E(`${$}('bname').value='Night <b>Sub</b> \u2605';${$}('saveb').requestSubmit()`);await Z(200);
+const before=await pics();await C('Page.reload');await until('builds survive a reload',`document.querySelectorAll('#builds [data-b]').length==1`);await Z(300);ok('and the same parts show',(await pics())==before||[before,await pics()]);
+await E(`(async()=>{const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d');x.fillStyle='#c33';x.arc(150,150,140,0,7);x.fill();const b=await new Promise(r=>c.toBlob(r,'image/png'));document.querySelector('[data-s=dial]').click();const d=new DataTransfer();d.items.add(new File([b],'a.png',{type:'image/png'}));document.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true}))})()`);
+await until('the photo editor opens',`${$}('dlg').open`);await E(`${$}('p-name').value='Red dial';${$}('p-link').value='https://example.com/red';${$}('p-price').value='12.50 USD';${$}('edf').requestSubmit()`);await until('an own photo is saved',`!${$}('dlg').open`);
+await C('Page.reload');await until('and is still there after a reload',`[...document.querySelectorAll('#hold img')].some(i=>i.dataset.slot=='dial'&&/^blob:/.test(i.src)&&i.naturalWidth>0)`);
+await E(`${$}('bname').value='Night <b>Sub</b> \u2605'`);await ck('share');const link=await E(`${$}('sh-t').value`);ok('a link is offered',/^http:\/\/127\.0\.0\.1:8797\/#b=[\w-]+$/.test(link)||link);console.log('link length',link.length);await shot('s1.png');
+await ck('sh-x');await ck('copyl');const txt=await E(`${$}('sh-t').value`);console.log(txt);ok('the list has links and a total',/\| Dial \| \[Red dial\]\(https:\/\/example.com\/red\)/.test(txt)&&/Total/.test(txt)||txt);await ck('sh-x');
+await E(`URL.createObjectURL=(f=>b=>{if(b.type=='application/json')b.text().then(t=>window.__bk=t);return f.call(URL,b)})(URL.createObjectURL)`);await ck('bkup');await until('a backup is made',`!!window.__bk`);const bk=await E('window.__bk');
+// someone else opens the link
+await E(`new Promise(r=>{const q=indexedDB.deleteDatabase('seiko-mod-builder');q.onsuccess=q.onblocked=r})`);await E('localStorage.clear()');await C('Page.navigate',{url:'about:blank'});await Z(200);await C('Page.navigate',{url:link});
+await until('the link opens the build',`${$}('shd').open&&!${$}('sh-v').hidden`);ok('the name is plain text',await E(`${$}('shh').textContent=='Night <b>Sub</b> \u2605'&&!${$}('shh').children.length`));ok('the start screen stays shut',await E(`!${$}('start').open`));ok('their own part is listed',await E(`/Red dial/.test(${$}('sh-l').textContent)`));await Z(300);await shot('s2.png');
+ok('nothing is saved by looking',await E(`/^0 saved/.test(document.querySelector('[data-s=case] small').textContent)`));
+await ck('sh-u');await until('using it loads the parts',`!${$}('shd').open&&document.querySelectorAll('#hold img').length>=6`);ok('the case is theirs',await E(`[...document.querySelectorAll('#hold img')].some(i=>/case-01/.test(i.src))`));
+const open=async v=>{await ck('openl');await E(`${$}('sh-i').value=${JSON.stringify(v)};${$}('sh-in').requestSubmit()`);const r=await E(`${$}('sh-e').textContent||${$}('shh').textContent+' / '+${$}('sh-l').textContent+' / '+${$}('sh-n').textContent`);await ck('sh-x');return r};
+const code=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+ok('junk is refused',/not a build/.test(await open('hello'))&&/not a build/.test(await open(code({v:1,s:'__proto__',m:'nh35',p:{}}))));
+const bad=await open(code({v:1,n:'x',s:'skx',m:'nh35',p:{dial:'constructor',hands:'toString',bezel:['<img src=x onerror=alert(1)>','1 USD','javascript:alert(1)']}}));ok('unknown parts are dropped and links checked',/2 parts are no longer/.test(bad)&&/<img src=x/.test(bad)&&await E(`!document.querySelector('#sh-l img')&&!document.querySelector('#sh-l a[href^=javascript]')`)||bad);
+const load=t=>E(`(()=>{const d=new DataTransfer();d.items.add(new File([${JSON.stringify(t)}],'b.json'));${$}('bkf').files=d.files;${$}('bkf').onchange()})()`);
+await load(bk);await until('a backup loads on a new device',`/parts and 1 builds added/.test(${$}('toast').textContent)`);await E(`document.querySelector('[data-s=dial]').click()`);await until('with its photo',`[...document.querySelectorAll('#tray img')].some(i=>/^blob:/.test(i.src)&&i.naturalWidth>0)`);
+await load('{}');await until('a wrong file is refused',`/not a backup/.test(${$}('toast').textContent)`);
+await C('Emulation.setDeviceMetricsOverride',{width:375,height:1500,deviceScaleFactor:1,mobile:true});await ck('openl');await E(`${$}('sh-i').value=${JSON.stringify(link)};${$}('sh-in').requestSubmit()`);await Z(300);await shot('s3.png');ok('fits a phone',await E(`document.documentElement.scrollWidth<=375&&${$}('shd').scrollWidth<=${$}('shd').clientWidth+1`));
+end();
