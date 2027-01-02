@@ -25,7 +25,7 @@ Then open http://localhost:8080. Run this way, everything works except two thing
 1. **Start a build.** Choose **Start a new build**, then pick a case type or a movement first. **Start with these parts** gives you the watch in the picture. **Start empty** lets you choose everything yourself.
 2. **Not sure what to pick?** **Compare movements and cases** lists pros, cons and fit for each one, with a checklist to read before you buy.
 3. **Swap parts.** Choose a part type, such as Dial or Bezel. Select a picture under "to buy" to try it on the watch, then **Add** to keep it. **Previous** and **Next** flip through the parts you have added.
-4. **Choose hands.** Under Hands, **Full set** applies all the hands in a set. **Seconds hand only** replaces just that one. You still buy both, and the set's own seconds hand is left over.
+4. **Choose hands.** Under Hands, **Full set** applies all the hands in a set. **Seconds hand only** replaces just that one. You still buy both, and the set's own seconds hand is left over. NH34 builds also get **GMT hand only**, for the fourth hand.
 5. **Check the fit.** Parts that don't fit your case and movement are hidden, and the page says why. Tick **Show parts that don't fit** to see them anyway.
 6. **Add your own parts.** Copy a product photo and paste it into the page, drop in a file, or use **Choose photo**. Then trim and line it up.
 7. **Check the cost.** **This build** lists every part with its price and shop link. Totals are kept separate for each currency.
@@ -34,7 +34,7 @@ Then open http://localhost:8080. Run this way, everything works except two thing
 ## Good to know
 
 - Prices and stock were checked on 1 January 2027, except for the single seconds hands from namokiMODS and Watch&Style, whose details come from search listings. Check the shop before you buy.
-- Tokeilab's single seconds hands are cut from real photos. Its pages don't say which movements they fit, so ask before you buy.
+- The Tokeilab and Crystaltimes hands are cut from real photos. Tokeilab's pages don't say which movements its single hands fit, so ask before you buy.
 - Many other previews are drawn to match shop photos or listings, so the real part may look a little different.
 - Fit notes are a guide. Confirm them against the listing for the exact part.
 - This is a hobby project with no connection to Seiko or the shops it links to.

@@ -1,6 +1,7 @@
+import re
 import json,shutil
 from PIL import Image
-R=json.load(open('../site/parts/catalog.json'));R=[r for r in R if r['n']<=15 and r['slot']!='seconds']
+R=json.load(open('../site/parts/catalog.json'));R=[r for r in R if r['n']<=15 and r['slot'] not in('seconds','gmt')]
 for r in R:
     if r['id'] in('shroud-01','shroud-02'):r['slot']='shroud'
 T=json.load(open('shops/tn.json'))
@@ -76,8 +77,23 @@ for shop,h,nm,pr,cl,lu,mv in(('namokiMODS',NA+'lightning-second-hands','Lightnin
 from single import JOBS
 for n,st,c in JOBS:
     nm={'skx007':'SKX007','sm120':'SM120'}[st];h=f'second-hand-{st}-{c}' if (st,c) not in(('sm120','sky-blue'),('sm120','grey')) else {'sky-blue':'second-hand-sm120-skx-blue','grey':'new-item-a-second-hand-sm120-style-grey'}[c]
-    R.append(dict(id=f'seconds-{n:02d}',slot='seconds',n=n,name=f"{nm} style seconds hand, {c.replace('-',' ')}",price='9.95 USD',shop='Tokeilab',link='https://tokeilab.com/products/'+h,fit='',attr=dict(color=[{'sky-blue':'Blue','gunmetal':'Gray','grey':'Gray'}.get(c,c.title())],**(dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['Super-LumiNova C3']) if st=='skx007' else {})),span=1.,hole=0,cut=False,fx=dict(mv=[])))
+    R.append(dict(id=f'seconds-{n:02d}',slot='seconds',n=n,name=f"{nm} style seconds hand, {c.replace('-',' ')}",price='9.95 USD',shop='Tokeilab',link='https://tokeilab.com/products/'+h,fit='',attr=dict(color=[{'sky-blue':'Blue','gunmetal':'Gray','grey':'Gray'}.get(c,c.title())],**(dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['C3']) if st=='skx007' else {})),span=1.,hole=0,cut=False,fx=dict(mv=[])))
     shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');im=Image.open(f'tk/{st}-{c}.jpg');im.thumbnail((320,320));im.save(f'../site/parts/seconds-{n:02d}-photo.webp',quality=82)
+# Crystaltimes' single seconds hands, cut from its own photos by ct.py. Details come from its product feed on 1 January 2027, which lists the movements they fit.
+import ct
+CU={('MM300','Black'):'hands/mm300-colored-seconds-hand-black-ct8113',('MM300','Blue'):'hands/mm300-colored-seconds-hand-blue-ct8112',('MM300','Silver'):'hands/mm300-colored-seconds-hand-silver-ct8111',('MM300','Orange'):'hands/mm300-colored-seconds-hand-orange-ct8110'}
+LB='skx007-mod-parts/skx007-hands/'
+CU|={('Lightning',c):LB+f'lightning-bolt-colored-second-hand-{c.lower()}-ct{n}' for c,n in(('Black',8109),('Blue',8108),('Yellow',8107),('Red',8106),('Orange',8105))}|{('Lightning','Silver'):LB+'lightening-bolt-colored-second-hand-silver-ct6104'}
+CU|={(s,c):(LB if s!='Mercedes' else 'products/')+f'ct{n}-{s.lower()}-colored-second-hand-{c.lower()}' for s,a in(('Trident',871),('Arrow',868),('Mercedes',858)) for c,n in zip(('Orange','Blue','Red') if s=='Trident' else ('Red','Blue','Orange'),range(a,a+3))}
+for n,(f,nm,c,*_) in ct.JOBS:
+    R.append(dict(id=f'seconds-{n:02d}',slot='seconds',n=n,name=f'{nm} seconds hand, {c.lower()}'+(', 9 mm' if nm=='MM300' else ''),price='12.00 USD',shop='Crystaltimes USA',link='https://usa.crystaltimes.net/shop/'+CU[nm,c]+'/',fit='',attr=dict(color=[c],**(dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['C3']) if nm in('Arrow','Mercedes') else {})),span=1.,hole=0,cut=False,fx=dict(mv=['nh35','nh36','nh70'])))
+    shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');im=Image.open(f'lay/seconds-{n:02d}.webp');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg.convert('RGB').crop((190,290,590,890)).resize((213,320)).save(f'../site/parts/seconds-{n:02d}-photo.webp',quality=85)
+# Tokeilab's GMT hands, for the NH34, cut from its photos by gmt.py. Its pages name no movement.
+CN={'':'Silver','gold-color':'Gold','blue-metal':'Blue','tiffany-blue':'Blue','grey':'Gray','gunmetal':'Gray','rose-gold':'Gold','rold-gold':'Gold'}
+for n,(h,t,pr,ok) in enumerate(json.load(open('tk/gmt.json')),1):
+    st,c,lu=re.fullmatch(r'gmt-hand-(sbge253|br|t-pro|snr025)-?(.*?)-?(c3|bgw9)',h).groups();nm={'t-pro':'T Pro'}.get(st,st.upper());say={'':'silver','rold-gold':'rose gold','gold-color':'gold'}.get(c,c.replace('-',' '))
+    R.append(dict(id=f'gmt-{n:02d}',slot='gmt',n=n,name=f'{nm} style GMT hand, {say}, {lu.upper()}',price=pr+' USD',shop='Tokeilab',link='https://tokeilab.com/products/'+h,fit='',attr=dict(color=[CN.get(c,c.title())],lume=['Lumed'],lumeColor=['Green' if lu=='c3' else 'Blue'],lumeType=[lu.upper()]),span=1.,hole=0,cut=False,fx={}))
+    shutil.copy(f'lay/gmt-{n:02d}.webp','../site/parts/');im=Image.open('tk/'+h.replace('gmt-hand','gmt')+'.jpg');im.thumbnail((320,320));im.save(f'../site/parts/gmt-{n:02d}-photo.webp',quality=80)
 BZ={'kit-05':'blue','kit-02':'gold','kit-11':'black','kit-12':'silver','kit-14':'bronze'}
 for r in R:
     f=r.get('fx',{});i=r['id']

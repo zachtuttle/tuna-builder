@@ -13,7 +13,7 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
 - `site/parts/catalog.json`: one line per part. `fx` holds fit facts; `fx.inc` is what comes in the box and `fx.box` names its pictures. Written by `tools/catalog.py`, so edit that, not the JSON.
 - `tools/`: run from inside that folder with `../.venv/bin/python`.
   - `box.py` draws the included bezels, inserts and chapter rings; `extra.py [kit|dial|hand|strap]` draws cases and added parts, into `lay/`.
-  - `hands.py` and `extra.py hand` also draw each set without its seconds hand (`hands-NN-hm`), used when a single seconds hand is chosen. `single.py` cuts 25-43 from Tokeilab's photos in `tk/`, and `seconds.py` draws 1-24 (all are `seconds-NN`, slot `seconds`, shown under the Hands tab).
+  - `hands.py` and `extra.py hand` also draw each set without its seconds hand (`hands-NN-hm`), used when a single seconds hand is chosen. `single.py` cuts 25-43 from Tokeilab's photos in `tk/`, `ct.py` cuts 44-62 from Crystaltimes' photos in `ct/`, and `seconds.py` draws 1-24 (all are `seconds-NN`, slot `seconds`, shown under the Hands tab). `gmt.py` cuts the NH34's GMT hands (`gmt-NN`, slot `gmt`, offered only on NH34 builds).
   - `catalog.py` rebuilds the catalogue and thumbnails and copies layers into `site/parts`. It can be run again safely.
   - `draw.py` has the shared drawing code. Don't run it whole: its list has old values for shroud-08, 14 and 15.
   - `photo.py` is how the first photo layers were cut. `reference/first_catalog.py` made the first 120 rows and can't be rerun, because the raw shop data isn't kept.

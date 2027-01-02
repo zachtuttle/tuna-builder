@@ -93,7 +93,7 @@ input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-rad
   <div class="row"><button id="fill" type="button">Fill empty slots with typical parts</button><label class="chk"><input type="checkbox" id="b-all">Show parts that don't fit</label></div>
  </div>
  <div class="slots" id="slots" role="group" aria-label="Part type"></div>
- <div id="hsw" hidden><div class="seg" role="group" aria-label="Hands to choose"><button type="button" id="h-set">Full set</button><button type="button" id="h-sec">Seconds hand only</button></div><p class="soft" id="hnote" style="margin-top:8px"></p></div>
+ <div id="hsw" hidden><div class="seg" role="group" aria-label="Hands to choose"><button type="button" id="h-set">Full set</button><button type="button" id="h-sec">Seconds hand only</button><button type="button" id="h-gmt" hidden>GMT hand only</button></div><p class="soft" id="hnote" style="margin-top:8px"></p></div>
  <div class="drop" id="drop"><div><strong id="dropt"></strong><p class="soft">Right-click a photo, choose Copy Image, then press ⌘V or Ctrl+V here. You can also drop a file.</p></div><button class="go" id="pick">Choose photo</button><input type="file" id="file" accept="image/*" hidden></div>
  <div id="filt" role="group" aria-label="Filter parts" hidden></div>
  <p class="soft" id="filtn" role="status" hidden></p>
@@ -189,11 +189,12 @@ const S={
  chapter:{n:'Chapter ring',d:31.5,ring:1,hole:.87,cut:1},
  dial:{n:'Dial',d:28.5,cut:1,hole:0},
  hands:{n:'Hands',d:28.5,bg:1,hole:0},
+ gmt:{n:'GMT hand',d:28.5,bg:1,hole:0}, // the NH34's fourth hand, never part of a set
  seconds:{n:'Seconds hand',d:28.5,bg:1,hole:0}, // optional: replaces the one in the hands set
  strap:{n:'Strap',d:42,bg:1,hole:0}};
-const PL={shroud:'shrouds',case:'cases',bezel:'bezels',insert:'bezel inserts',chapter:'chapter rings',dial:'dials',hands:'hand sets',seconds:'seconds hands',strap:'straps'};
-const Z=['strap','case','shroud','dial','chapter','hands','seconds','bezel','insert'];
-const HELP={seconds:'Use a photo of the seconds hand alone. Put the circle centre on its pivot and match the circle to the dial edge.',hands:'Photos work when the hands are already assembled. Put the circle centre on the pinion and match the circle to the dial edge.',strap:'Put the circle where the watch head sits.',case:'Match the circle to the round body of the case, ignoring crown and lugs.',shroud:'Match the solid circle to the outer edge and the dashed one to the opening.'};
+const PL={shroud:'shrouds',case:'cases',bezel:'bezels',insert:'bezel inserts',chapter:'chapter rings',dial:'dials',hands:'hand sets',seconds:'seconds hands',gmt:'GMT hands',strap:'straps'};
+const Z=['strap','case','shroud','dial','chapter','gmt','hands','seconds','bezel','insert'];
+const HELP={gmt:'Use a photo of the GMT hand alone. Put the circle centre on its hole and match the circle to the dial edge.',seconds:'Use a photo of the seconds hand alone. Put the circle centre on its pivot and match the circle to the dial edge.',hands:'Photos work when the hands are already assembled. Put the circle centre on the pinion and match the circle to the dial edge.',strap:'Put the circle where the watch head sits.',case:'Match the circle to the round body of the case, ignoring crown and lugs.',shroud:'Match the solid circle to the outer edge and the dashed one to the opening.'};
 const HANDS={};for(const[k,n]of[['tuna','Tuna'],['sword','Sword'],['merc','Mercedes']])for(const[c,m]of[['#e9eceb','steel'],['#16191a','black'],['#e8500f','orange minute']])HANDS['d-'+k+'-'+m.split(' ')[0]]={n:n+', '+m,k,c:m[0]=='o'?'#e9eceb':c,m:c};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem('tuna-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('tuna-'+k,JSON.stringify(v))}catch{}}};
 let parts=[],builds=[],picks=ls.get('picks',{}),slot=ls.get('slot','case'),bg=ls.get('bg','#7fa3ab'),db=null,assets=null,mode='wait',ed=null,loaded=false,cat=[],trial=null,pend=null;
@@ -229,7 +230,7 @@ function boxOf(p){const b=fxOf(p)?.box,o={};if(b)for(const s in b)o[s]='parts/bo
  return o}
 function watch(pk,over){const w=document.createElement('div');w.className='w';
  const own=over?.slot=='case'?over.part:parts.find(p=>p.id===pk.case),kit=isKit(own),box=boxOf(own),whole=over?.trial&&over.slot=='hands',hm=over?.slot=='seconds'||ownSec(pk);
- for(const s of Z){if(s=='seconds'&&over?.slot!=s&&(whole||!ownSec(pk)))continue;if(s=='shroud'&&kit&&over?.slot!='shroud'&&(over?.trial&&over.slot=='case'||!pk.shroud||pk.shroud=='drawn'))continue;if(over&&over.slot==s){w.append(place(over.el,s,over.span,over.adj));continue}
+ for(const s of Z){if(s=='seconds'&&over?.slot!=s&&(whole||!ownSec(pk))||s=='gmt'&&over?.slot!=s&&!parts.some(p=>p.id==pk.gmt))continue;if(s=='shroud'&&kit&&over?.slot!='shroud'&&(over?.trial&&over.slot=='case'||!pk.shroud||pk.shroud=='drawn'))continue;if(over&&over.slot==s){w.append(place(over.el,s,over.span,over.adj));continue}
   if(box[s]&&(over?.trial&&over.slot=='case'||!pk[s]||pk[s]=='drawn')){const i=new Image();i.src=box[s];i.alt='';i.dataset.slot=s;w.append(place(i,s,1));continue}
   const id=pk[s];if(id==='none')continue;
   const p=parts.find(p=>p.id===id);
@@ -296,6 +297,7 @@ function fit(p){const u=p.fitu?.[bkey()];if(u==='1')return{ok:2,why:'You marked 
   if(f.feet&&!f.feet.includes(3)&&!b.crown)return hm('Only for cases with a 4 o\u2019clock crown.');if(!listed)return hm('Its listing does not mention the '+m+'.');
   if(base.mv=='nh36'&&f.win=='date')return hm('Only the date will show. An NH35 does the same job.');return{ok:2,why:''}}
  case'hands':return base.mv=='nh34'?hm('You also need a separate GMT hand'+(listed?'.':', and this set is not listed for the NH34.')):!listed&&base.mv!='nh70'?hm('Its listing does not mention the '+m+'.'):{ok:2,why:''};
+ case'gmt':return base.mv!='nh34'?no('Only the NH34 has a GMT hand.'):f.mv?.includes('nh34')?{ok:2,why:''}:hm('Its listing does not name a movement. Ask the shop if it fits the NH34.');
  case'seconds':return listed||base.mv=='nh70'?{ok:2,why:''}:hm('Its listing does not mention the '+m+'.');
  case'strap':{const w=vals(p,'width');if(!w.includes(b.lug+' mm'))return no('This build needs '+b.lug+' mm. It comes in '+(w.join(', ')||'an unstated width')+'.');if(f.curved){if(t)return no('Its curved ends are shaped for an SKX case, not a shrouded one.');if(base.style!='skx')return hm('Its curved ends are shaped for an SKX case.')}return{ok:2,why:''}}}
  return{ok:2,why:''}}
@@ -308,7 +310,7 @@ function drawBase(){const o=(M,v,f)=>Object.entries(M).map(([k,x])=>`<option val
  if(!$('b-style').length){$('b-style').innerHTML=GROUPS.map(([g,k])=>`<optgroup label="${g}">${k.map(k=>`<option value="${k}">${esc(ST[k].n)}</option>`).join('')}</optgroup>`).join('');$('b-mv').innerHTML=o(MV,base.mv,x=>x.n+' ('+x.d+')')}$('b-style').value=base.style;$('b-mv').value=base.mv;
  const b=ST[base.style],N=['28.5 mm dial, 38 mm bezel insert and '+b.lug+' mm strap.'];
  if(base.mv=='nh36'&&b.crown!=3)N.push((b.crown?'The':'If the')+' crown is at 4 o\u2019clock, '+(b.crown?'so ':'')+'buy an NH36 with the 4 o\u2019clock day wheel or the day will sit crooked.');
- if(base.mv=='nh34')N.push('Few dials are listed for the NH34, and it needs a fourth hand that this preview does not draw.');if(base.mv=='nh70')N.push('Only dials without a date window are offered.');
+ if(base.mv=='nh34')N.push('Few dials are listed for the NH34, and it needs a fourth hand: choose one under Hands, GMT hand only.');if(base.mv=='nh70')N.push('Only dials without a date window are offered.');
  $('b-note').textContent=N.join(' ');$('b-all').checked=all;$('fill').disabled=busy||!cat.length}
 $('b-style').onchange=()=>{setBase({style:$('b-style').value})};$('b-mv').onchange=()=>{setBase({mv:$('b-mv').value})};$('b-all').onchange=e=>{all=e.target.checked;draw()};
 // typical parts: a named look for each style, then for each movement, otherwise the first fitting part without a catch
@@ -321,13 +323,13 @@ const TYP={
  mas:{case:'case-05',bezel:'bezel-09',insert:'insert-10',chapter:'chapter-09',dial:{nh35:'dial-16'},hands:'hands-04',strap:'strap-05'},
  fifty:{case:'case-03',insert:'insert-02',dial:{nh35:'dial-06'},hands:'hands-07',strap:'strap-03'},
  mm300:{case:'case-13',insert:'insert-14',chapter:'chapter-15',dial:{nh35:'dial-16',nh36:'dial-17'},hands:'hands-02',strap:'strap-16'}};
-const MVTYP={nh36:{dial:'dial-03'},nh34:{dial:'dial-11',insert:'insert-15',hands:'hands-23'},nh70:{dial:'dial-02'}};
+const MVTYP={nh36:{dial:'dial-03'},nh34:{dial:'dial-11',insert:'insert-15',hands:'hands-23',gmt:'gmt-39'},nh70:{dial:'dial-02'}};
 function typical(s){const t=TYP[base.style]?.[s],id=(typeof t=='object'?t[base.mv]:null)||MVTYP[base.mv]?.[s]||(typeof t=='string'?t:null),c=cat.find(c=>c.id==id);if(c&&fitsOk(c))return c;const L=popular(s).filter(fitsOk);return L.find(c=>fit(c).ok==2)||L[0]}
 const standIn=s=>{const c=cur(s);return c=='drawn'||c.startsWith('d-')};
 const caseNow=()=>parts.find(p=>p.id==cur('case')),kitNow=()=>incOf(caseNow());
 // adds typical parts to the build: to the empty slots, or to every slot when all is set. Returns how many.
 async function fillSlots(every){let n=0;const sec=picks.seconds;
- for(const s of Object.keys(S)){if(s=='seconds'||!every&&!standIn(s)||kitNow().includes(s)||base.style=='fifty'&&s=='chapter')continue;const c=typical(s);if(!c)continue;let p=parts.find(p=>p.sug==c.id);if(!p){p=rowOf(c,n);await put('parts',p)}pickOf(s,p.id);if(s=='hands'&&sec&&!every)picks.seconds=sec;savePicks();n++}
+ for(const s of Object.keys(S)){if(s=='seconds'||s=='gmt'&&(base.mv!='nh34'||!every&&cur(s)!='none')||s!='gmt'&&!every&&!standIn(s)||kitNow().includes(s)||base.style=='fifty'&&s=='chapter')continue;const c=typical(s);if(!c)continue;let p=parts.find(p=>p.sug==c.id);if(!p){p=rowOf(c,n);await put('parts',p)}pickOf(s,p.id);if(s=='hands'&&sec&&!every)picks.seconds=sec;savePicks();n++}
  return n}
 $('fill').onclick=async()=>{if(!ready()||busy)return;const before={...picks};busy=true;draw();
  try{const n=await fillSlots();toast(n?n+(n==1?' slot':' slots')+' filled with typical parts':'Every slot already has a part',n?()=>{picks=before;savePicks();draw()}:null)}
@@ -395,9 +397,9 @@ $('guide').onclick=e=>{const b=e.target.closest('[data-mv],[data-style]');if(!b|
 
 /* main view */
 const of=s=>parts.filter(p=>p.slot===s);const seenOf=s=>of(s).filter(onShow);
-const opts=s=>[...seenOf(s).map(p=>p.id),...(s=='hands'?Object.keys(HANDS):s=='seconds'?['set']:s=='shroud'&&base.style!='tuna'?[]:['drawn']),'none'];
-const cur=s=>{const o=opts(s),v=picks[s];return o.includes(v)?v:s=='case'&&seenOf(s).some(p=>fit(p).ok)?seenOf(s).find(p=>fit(p).ok).id:s=='seconds'?'set':s=='hands'?'d-tuna-steel':o.includes('drawn')?'drawn':'none'};
-const label=(s,id)=>id=='none'?(s=='seconds'?'No seconds hand':'Hidden'):id=='set'?'From the set':id=='drawn'?(s!='case'&&kitNow().includes(s)?'Comes with the case':'Stand-in'):HANDS[id]?.n||parts.find(p=>p.id==id)?.name||'Untitled';
+const opts=s=>[...seenOf(s).map(p=>p.id),...(s=='hands'?Object.keys(HANDS):s=='seconds'?['set']:s=='gmt'?[]:s=='shroud'&&base.style!='tuna'?[]:['drawn']),'none'];
+const cur=s=>{if(s=='gmt'&&base.mv!='nh34')return'none';const o=opts(s),v=picks[s];return o.includes(v)?v:s=='case'&&seenOf(s).some(p=>fit(p).ok)?seenOf(s).find(p=>fit(p).ok).id:s=='seconds'?'set':s=='hands'?'d-tuna-steel':o.includes('drawn')?'drawn':'none'};
+const label=(s,id)=>id=='none'?(s=='seconds'?'No seconds hand':s=='gmt'?'No GMT hand':'Hidden'):id=='set'?'From the set':id=='drawn'?(s!='case'&&kitNow().includes(s)?'Comes with the case':'Stand-in'):HANDS[id]?.n||parts.find(p=>p.id==id)?.name||'Untitled';
 const full=()=>Object.fromEntries(Z.map(s=>[s,cur(s)]));
 // Choosing a case switches to the pieces in its box. The parts they replace are remembered in picks.was and return with a case that lacks them.
 function pickOf(s,id){if(s=='hands'){const had=ownSec(picks)&&picks.seconds!='none';delete picks.seconds;picks[s]=id;return had?['seconds']:[]} // a set applies all of its hands
@@ -409,15 +411,15 @@ const swapped=L=>L[0]=='seconds'?'Now showing the whole set, with its own second
 function choose(id){const old={...picks};trial=null;const L=pickOf(slot,id);savePicks();draw();if(L.length)toast(swapped(L),()=>{picks={...old,[slot]:id};savePicks();draw()},'Keep mine')}
 const shown=s=>filtering()?seenOf(s).filter(match).map(p=>p.id):opts(s);
 function step(n){const o=shown(slot);if(!o.length)return toast('No saved '+PL[slot]+' match these filters.');const i=o.indexOf(cur(slot));choose(o[i<0?(n>0?0:o.length-1):(i+n+o.length)%o.length])}
-function draw(){
+function draw(){if(slot=='gmt'&&base.mv!='nh34')slot='hands';
  refile();
  if(trial&&trial.slot!=slot)trial=null;const tr=trial&&new Image();if(tr){tr.src=trial.file;tr.alt=''}
  $('hold').replaceChildren(watch(full(),tr?{slot,el:tr,span:trial.span,part:trial,trial:1}:null));
  document.documentElement.style.setProperty('--stage',bg);
  $('now').textContent=trial?'Trying: '+trial.name:S[slot].n+': '+label(slot,cur(slot));
  const foc=document.activeElement?.dataset?.k;
- $('slots').innerHTML=Object.entries(S).filter(([k])=>k!='seconds').map(([k,v])=>`<button data-k="s-${k}" data-s="${k}" aria-pressed="${k==slot||k=='hands'&&slot=='seconds'}">${v.n}<small>${seenOf(k).length+(k=='hands'?seenOf('seconds').length:0)} saved</small></button>`).join('');drawHsw();
- $('dropt').textContent='Paste a '+S[slot].n.toLowerCase()+' photo';if(slot=='hands')$('dropt').textContent='Paste a photo of the hands';
+ $('slots').innerHTML=Object.entries(S).filter(([k])=>k!='seconds'&&k!='gmt').map(([k,v])=>`<button data-k="s-${k}" data-s="${k}" aria-pressed="${k==slot||k=='hands'&&(slot=='seconds'||slot=='gmt')}">${v.n}<small>${seenOf(k).length+(k=='hands'?seenOf('seconds').length+(base.mv=='nh34'?seenOf('gmt').length:0):0)} saved</small></button>`).join('');drawHsw();
+ $('dropt').textContent='Paste a '+S[slot].n.toLowerCase().replace('gmt','GMT')+' photo';if(slot=='hands')$('dropt').textContent='Paste a photo of the hands';
  const c=cur(slot);drawBase();
  drawFilt();$('tray').innerHTML=shown(slot).map(id=>{const p=parts.find(p=>p.id==id);return `<button data-k="o-${esc(id)}" data-id="${esc(id)}" aria-pressed="${id==c}"><div class="pic">${p?`<img alt="" src="${esc(url(p))}">`:id=='none'?'':id=='set'?(h=>h?`<img alt="" src="${esc(url(h))}">`:cur('hands')=='none'?'':`<div class="w">${svg('hands',cur('hands'),'-16 -16 32 32')}</div>`)(setPart()):slot=='shroud'&&isKit(parts.find(p=>p.id==cur('case')))?`<img alt="" src="${esc(url(parts.find(p=>p.id==cur('case'))))}">`:id=='drawn'&&boxOf(caseNow())[slot]?`<img alt="" src="${boxOf(caseNow())[slot]}">`:`<div class="w">${svg(slot,id,slot=='hands'||slot=='dial'?'-16 -16 32 32':undefined)}</div>`}</div><span>${esc(label(slot,id))}</span></button>`}).join('');
  if(foc)document.querySelector(`[data-k="${CSS.escape(foc)}"]`)?.focus({preventScroll:true});
@@ -426,7 +428,7 @@ function draw(){
  if(p){$('fitn').textContent=p.name||'Untitled';$('fita').textContent=atLine(p).join('. ')||'No material, color or lume set. Choose Adjust to add them.';const F=fit(p);$('fitw2').textContent=F.why;$('fitw2').className=F.ok===0?'warn':'soft';$('fitq').textContent='Does it fit '+bname()+'?';$('fitu').value=['0','1'].includes(p.fitu?.[bkey()])?p.fitu[bkey()]:'';for(const k of['s','rot','x','y'])if(document.activeElement!==$('a-'+k))$('a-'+k).value=p.adj?.[k]??(k=='s'?1:0)}
  const sum={};
  const inc=kitNow(),mv=MV[base.mv];sum[code(mv.price)]=price(mv.price);
- $('list').innerHTML=`<div><span><span class="soft">Movement</span> <a href="${mv.link}" target="_blank" rel="noopener">${mv.n}</a>${mv.out?'<small class="warn">Out of stock at namokiMODS when last checked</small>':''}</span><b>${esc(mv.price)}</b></div>`+Object.keys(S).filter(s=>s=='seconds'?ownSec(full()):s!='shroud'||base.style=='tuna'||cur(s)!='none').map(s=>{const p=parts.find(p=>p.id==cur(s));const pr=p?price(p.price):null;if(pr!=null){const c=code(p.price);sum[c]=(sum[c]||0)+pr}
+ $('list').innerHTML=`<div><span><span class="soft">Movement</span> <a href="${mv.link}" target="_blank" rel="noopener">${mv.n}</a>${mv.out?'<small class="warn">Out of stock at namokiMODS when last checked</small>':''}</span><b>${esc(mv.price)}</b></div>`+Object.keys(S).filter(s=>s=='seconds'?ownSec(full()):s=='gmt'?base.mv=='nh34':s!='shroud'||base.style=='tuna'||cur(s)!='none').map(s=>{const p=parts.find(p=>p.id==cur(s));const pr=p?price(p.price):null;if(pr!=null){const c=code(p.price);sum[c]=(sum[c]||0)+pr}
   const nm=esc(s=='chapter'&&base.style=='fifty'&&standIn(s)?'Built into the case':label(s,cur(s))),F=p&&fit(p),nt=(F&&F.ok!==2&&F.why?`<small class="${F.ok===0?'warn':'soft'}">${esc(F.why)}</small>`:'')+(s=='seconds'&&p?`<small class="soft">${esc(secNote())}</small>`:'');return `<div><span><span class="soft">${S[s].n}</span> ${p&&/^https:\/\//.test(p.link||'')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${nm}</a>`:nm}${nt}</span><b>${pr!=null?esc(money(pr,code(p.price))):''}</b></div>`}).join('');
  const tot=Object.entries(sum).map(([c,v])=>money(v,c)).join(' + ');$('total').textContent=tot&&'Total '+tot;
  drawSug();drawFound();drawBuilds();greet()}
@@ -434,9 +436,9 @@ const secPart=()=>parts.find(p=>p.id==cur('seconds')),setPart=()=>parts.find(p=>
 // what choosing a separate seconds hand means for the order
 function secNote(){if(!secPart())return'';const h=setPart(),hid=cur('hands')=='none';
  return hid||!h?'This is the seconds hand only. You still need a set for the hour and minute hands, and its own seconds hand will be left over.':'Buy both: '+(h.name||'the hands set')+' for the hour and minute hands, and this seconds hand. The set\u2019s own seconds hand will be left over.'+(bare(h)?'':' Your photo of the set still shows its own seconds hand, so you see both here.')}
-function drawHsw(){const on=slot=='hands'||slot=='seconds';$('hsw').hidden=!on;if(!on)return;$('h-set').setAttribute('aria-pressed',slot=='hands');$('h-sec').setAttribute('aria-pressed',slot=='seconds');
- $('hnote').textContent=secNote()||(slot=='hands'?'A set brings its hour, minute and seconds hands. To change only the seconds hand, choose Seconds hand only.':'Pick one to replace the seconds hand in your set. The hour and minute hands stay.')}
-$('h-set').onclick=()=>setSlot('hands');$('h-sec').onclick=()=>setSlot('seconds');
+function drawHsw(){const on=slot=='hands'||slot=='seconds'||slot=='gmt';$('hsw').hidden=!on;if(!on)return;$('h-set').setAttribute('aria-pressed',slot=='hands');$('h-sec').setAttribute('aria-pressed',slot=='seconds');$('h-gmt').setAttribute('aria-pressed',slot=='gmt');$('h-gmt').hidden=base.mv!='nh34';
+ $('hnote').textContent=slot=='gmt'?'The NH34 needs this fourth hand. It is sold on its own, so buy it along with your set.':secNote()||(slot=='hands'?'A set brings its hour, minute and seconds hands. To change only the seconds hand, choose Seconds hand only.':'Pick one to replace the seconds hand in your set. The hour and minute hands stay.')}
+$('h-set').onclick=()=>setSlot('hands');$('h-sec').onclick=()=>setSlot('seconds');$('h-gmt').onclick=()=>setSlot('gmt');
 const code=v=>String(v??'').match(/\b[A-Z]{3}\b/)?.[0]||'',money=(v,c)=>v.toFixed(2)+(c?' '+c:'');
 const price=v=>{const m=String(v??'').replace(/,/g,'').match(/\d+(\.\d+)?/);return m?+m[0]:null};
 function drawBuilds(){$('nob').hidden=!!builds.length;$('builds').replaceChildren(...builds.map(b=>{const d=document.createElement('div'),o=document.createElement('button');o.className='open';o.dataset.b=b.id;o.append(watch(b.picks||{}));const n=document.createElement('span');n.textContent=b.name+(b.style&&ST[b.style]?' \u00b7 '+ST[b.style].n+', '+(MV[b.mv]?.n||''):'');o.append(n);const x=document.createElement('button');x.className='txt';x.dataset.x=b.id;x.textContent='Delete';x.setAttribute('aria-label','Delete build '+b.name);d.append(o,x);return d}))}
@@ -447,11 +449,11 @@ const has=c=>parts.some(p=>p.sug==c.id);
 function drawSug(){const E=popular(slot),A=E.filter(onShow),L=A.filter(match),hid=E.length-A.length,t=base.style=='tuna';$('sugbox').hidden=!E.length;if(!E.length)return;
  $('sugh').textContent=A.length?(L.length<A.length?L.length+' of ':'')+A.length+' '+PL[slot]+' to buy':slot=='shroud'?(t?'The shroud comes with your case':ST[base.style].a[0].toUpperCase()+ST[base.style].a.slice(1)+' has no shroud'):'No '+PL[slot]+' to buy for '+ST[base.style].a;$('gocase').hidden=!(t&&slot=='shroud');
  const good=L.filter(fitsOk),why=[...new Set(E.filter(c=>!fitsOk(c)).map(c=>fit(c).why))],drawn=L.some(c=>c.drawn);$('addall').hidden=!good.length;
- $('sugp').textContent=[t&&slot=='shroud'?'Every tuna case here includes its own shroud, so choose the shroud color under Case. Loose shrouds are only sold for genuine Seikos.':A.length?t&&slot=='case'?'Each one includes its tuna shroud and crown, and takes 28.5 mm dials unless noted. Listed shop by shop, because no shop publishes a sales ranking for these.':(A.some(c=>!c.fx?.kit&&c.fx?.top?.includes(base.style))?'Parts with '+ST[base.style].a+' look come first. ':'')+(slot!='seconds'&&A.some(c=>c.n<16)?'Numbered parts follow namokiMODS\u2019 best-seller order.':''):'',
-  hid?hid+(hid==1?' part is':' parts are')+' hidden because '+(hid==1?'it doesn\u2019t':'they don\u2019t')+' fit. '+(why.length==1?why[0]:''):'',A.length?(slot=='seconds'?'These are sold singly. Tokeilab\u2019s prices were checked 1 January 2027. The others come from search listings, because those shops did not allow a direct check, so confirm their price and stock in the shop.':'Prices and stock checked 1 January 2027.'):'',drawn&&slot=='seconds'?'Tokeilab\u2019s hands are cut from its real photos. The others are drawn from each listing\u2019s name and color, so the exact shape may differ.':drawn?'Shop photos here are angled, so '+(slot=='strap'?'the NATO previews are':'the previews are')+' drawn to match them.'+(t&&slot=='case'?' Choosing a case also shows the bezel, insert and chapter ring that come with it.':''):''].filter(Boolean).join(' ');
+ $('sugp').textContent=[t&&slot=='shroud'?'Every tuna case here includes its own shroud, so choose the shroud color under Case. Loose shrouds are only sold for genuine Seikos.':A.length?t&&slot=='case'?'Each one includes its tuna shroud and crown, and takes 28.5 mm dials unless noted. Listed shop by shop, because no shop publishes a sales ranking for these.':(A.some(c=>!c.fx?.kit&&c.fx?.top?.includes(base.style))?'Parts with '+ST[base.style].a+' look come first. ':'')+(slot!='seconds'&&slot!='gmt'&&A.some(c=>c.n<16)?'Numbered parts follow namokiMODS\u2019 best-seller order.':''):'',
+  hid?hid+(hid==1?' part is':' parts are')+' hidden because '+(hid==1?'it doesn\u2019t':'they don\u2019t')+' fit. '+(why.length==1?why[0]:''):'',A.length?(slot=='seconds'?'These are sold singly. Tokeilab\u2019s and Crystaltimes\u2019 prices were checked 1 January 2027. The others come from search listings, because those shops did not allow a direct check, so confirm their price and stock in the shop.':'Prices and stock checked 1 January 2027.'):'',drawn&&slot=='seconds'?'Tokeilab\u2019s and Crystaltimes\u2019 hands are cut from their real photos. The others are drawn from each listing\u2019s name and color, so the exact shape may differ.':drawn?'Shop photos here are angled, so '+(slot=='strap'?'the NATO previews are':'the previews are')+' drawn to match them.'+(t&&slot=='case'?' Choosing a case also shows the bezel, insert and chapter ring that come with it.':''):''].filter(Boolean).join(' ');
  $('addall').disabled=busy||good.every(has);$('addall').textContent=good.every(has)?'All added':'Add all '+good.filter(c=>!has(c)).length;
  const f=document.activeElement?.dataset?.k;
- $('sug').innerHTML=L.map(c=>`<article class="${trial?.id==c.id?'on':''}"><button class="see" data-k="t-${esc(c.id)}" data-try="${esc(c.id)}" aria-label="Try ${esc(c.name)} on the watch"><img loading="lazy" alt="" src="parts/${esc(c.id)}-photo.webp">${(b=>b?`<b>${esc(b)}</b>`:'')(!c.fx?.kit&&c.fx?.top?.includes(base.style)?ST[base.style].n+' look':!c.fx?.kit&&slot!='shroud'&&slot!='seconds'&&c.n<16?c.n:'')}</button><div class="t"><strong>${esc(c.name)}</strong><span>${esc(c.price||'Price not checked')}</span>${atLine(c).map(t=>`<small>${esc(t)}</small>`).join('')}${c.fit?`<small><strong>${esc(c.fit)}</strong></small>`:''}${(F=>F.ok!==2&&F.why?`<small class="${F.ok===0?'warn':''}">${esc(F.why)}</small>`:'')(fit(c))}<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.shop)}</a><button data-k="a-${esc(c.id)}" data-add="${esc(c.id)}" ${has(c)||busy?'disabled':''}>${has(c)?'Added':'Add'}</button></div></article>`).join('');
+ $('sug').innerHTML=L.map(c=>`<article class="${trial?.id==c.id?'on':''}"><button class="see" data-k="t-${esc(c.id)}" data-try="${esc(c.id)}" aria-label="Try ${esc(c.name)} on the watch"><img loading="lazy" alt="" src="parts/${esc(c.id)}-photo.webp">${(b=>b?`<b>${esc(b)}</b>`:'')(!c.fx?.kit&&c.fx?.top?.includes(base.style)?ST[base.style].n+' look':!c.fx?.kit&&slot!='shroud'&&slot!='seconds'&&slot!='gmt'&&c.n<16?c.n:'')}</button><div class="t"><strong>${esc(c.name)}</strong><span>${esc(c.price||'Price not checked')}</span>${atLine(c).map(t=>`<small>${esc(t)}</small>`).join('')}${c.fit?`<small><strong>${esc(c.fit)}</strong></small>`:''}${(F=>F.ok!==2&&F.why?`<small class="${F.ok===0?'warn':''}">${esc(F.why)}</small>`:'')(fit(c))}<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.shop)}</a><button data-k="a-${esc(c.id)}" data-add="${esc(c.id)}" ${has(c)||busy?'disabled':''}>${has(c)?'Added':'Add'}</button></div></article>`).join('');
  if(f&&/^[ta]-/.test(f))document.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus({preventScroll:true})}
 let busy=false;
 const rowOf=(c,i=0)=>({id:rid(),slot:c.slot,name:c.name,price:c.price,link:c.link,sug:c.id,file:c.file,attr:c.attr||{},span:c.span,adj:{x:0,y:0,s:1,rot:0},at:Date.now()-i,
@@ -579,7 +581,7 @@ function cutout(max){const{g,slot:s}=ed,src=masked(),w=src.width,h=src.height,D=
 async function compose(n){const o=document.createElement('canvas');o.width=o.height=n;const x=o.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,n,n);const pk=full(),hm=ed?.slot=='seconds'||ownSec(pk),own=ed?.slot=='case'?ed.old:parts.find(p=>p.id==pk.case),box=boxOf(own);
  for(const s of Z){let el,span,adj={};
   if(ed&&s==ed.slot){const c=cutout(900);el=c.el;span=c.span;adj=ed.adj}
-  else{if(pk[s]=='none'||s=='seconds'&&!ownSec(pk)||s=='shroud'&&pk.shroud=='drawn'&&isKit(own))continue;const p=parts.find(p=>p.id==pk[s])||(pk[s]=='drawn'&&box[s]?{file:box[s],span:1}:null);
+  else{if(pk[s]=='none'||s=='seconds'&&!ownSec(pk)||s=='gmt'&&!parts.some(p=>p.id==pk.gmt)||s=='shroud'&&pk.shroud=='drawn'&&isKit(own))continue;const p=parts.find(p=>p.id==pk[s])||(pk[s]=='drawn'&&box[s]?{file:box[s],span:1}:null);
    if(p)try{el=await createImageBitmap(await(await fetch(s=='hands'?handsUrl(p,hm):url(p))).blob());span=p.span;adj=p.adj||{}}catch{el=null}
    if(!el){el=new Image();el.src='data:image/svg+xml,'+encodeURIComponent(svg(s,s=='hands'&&hm?pk[s]+'/hm':pk[s]).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" `));await el.decode();x.drawImage(el,0,0,n,n);continue}}
   const w=S[s].d*num(span,1)*num(adj.s,1)/V*n;x.save();x.translate(n/2+num(adj.x,0)/V*n,n/2+num(adj.y,0)/V*n);x.rotate(num(adj.rot,0)*Math.PI/180);x.drawImage(el,-w/2,-w/2,w,w);x.restore()}

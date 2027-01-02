@@ -33,7 +33,7 @@ await E(`document.querySelector('#toast button').click()`);ok('undo goes back',a
 // every combination starts, and gives no part that does not fit
 for(const s of['skx','sub','tuna','sam','sea','mas','fifty','mm300'])for(const m of['nh35','nh36','nh34','nh70']){await ck('new');await E(`document.querySelector('#st-body [data-mv=${m}]').click();document.querySelector('#st-body [data-style=${s}]').click()`);await ck('st-go');await idle();
  const bad=await E(`document.querySelectorAll('#list .warn').length-(${JSON.stringify(m)}=='nh34'?1:0)`),sl=await E(`[...document.querySelectorAll('#hold .w>*')].map(i=>i.dataset.slot||'drawn').sort().join()`);
- const want='bezel,case,chapter,dial,hands,insert,strap';if(bad||sl!=want)ok(s+' '+m,[bad,sl])}
+ const want='bezel,case,chapter,dial,'+(m=='nh34'?'gmt,':'')+'hands,insert,strap';if(bad||sl!=want)ok(s+' '+m,[bad,sl])}
 ok('all 32 combinations checked',true);
 await ck('new');await E(`document.querySelector('#st-body [data-style=sam]').click()`);await ck('st-empty');await Z(200);console.log('empty',await pics());
 await C('Page.reload');await Z(1300);ok('not shown again',await E(`!${$}('start').open&&${$}('b-style').value=='sam'`));
