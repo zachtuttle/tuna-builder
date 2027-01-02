@@ -6,7 +6,7 @@
   {"name": "Crystaltimes USA", "host": "usa.crystaltimes.net", "feed": "woo", "on": true, "also": {"mv-nh35": "nh35-movement-white-black-ct501", "mv-nh36": "ct500", "mv-nh34": "genuine-seiko-nh34-nh34a-4r34-alternative-gmt-automatic-movement"}},
   {"name": "Crystaltimes UK", "host": "www.seikomods.com", "feed": "woo", "same_codes_as": "Crystaltimes USA", "on": true},
   {"name": "Ajuicet", "host": "ajuicet.com", "feed": "shopify", "currency": "USD", "on": true, "also": {"mv-nh35": "nh35a-movement", "mv-nh36": "nh36-movement", "mv-nh34": "nh34-movement"}},
-  {"name": "namokiMODS", "ask": "USD", "host": "www.namokimods.com", "feed": "shopify", "currency": "USD", "each": true, "gap": 5, "on": true, "also": {"mv-nh35": "nh35a-automatic-movement", "mv-nh36": "nh36a-automatic-movement", "mv-nh34": "nh34a-gmt-automatic-movement", "mv-nh70": "sii-nh70-skeletonized-movement"}},
+  {"name": "namokiMODS", "ask": "USD", "set": "Factory Standard", "host": "www.namokimods.com", "feed": "shopify", "currency": "USD", "each": true, "gap": 5, "on": true, "also": {"mv-nh35": "seiko-sii-nh35a-automatic-movement", "mv-nh36": "seiko-sii-nh36a-automatic-movement", "mv-nh34": "seiko-sii-nh34a-gmt-automatic-movement", "mv-nh70": "sii-nh70-skeletonized-movement"}},
   {"name": "Weezmods", "ask": "USD", "set": "With Closed Caseback", "host": "weezmods.com", "feed": "shopify", "currency": "USD", "each": true, "gap": 5, "on": true},
   {"name": "DIYWatchMod", "host": "diywatchmod.com", "feed": "shopify", "currency": "USD", "each": true, "gap": 5, "on": true},
   {"name": "Watch&Style", "host": "watchandstyle.net", "feed": "shopify", "currency": "PHP", "each": true, "gap": 5, "on": true},

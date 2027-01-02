@@ -284,7 +284,7 @@ const conv=(v,a,b)=>a==b?v:PR.rates?.[a]&&PR.rates?.[b]?v/PR.rates[a]*PR.rates[b
 const inCur=t=>{const v=price(t);return v==null?null:conv(v,code(t),curr||'USD')};
 const near=t=>code(t)==(curr||'USD')?'':(v=>v==null?'':' (about '+money(v,curr||'USD')+')')(inCur(t));
 // a saved part follows its shop's price, unless its price was typed in by hand
-function liveOf(p){const q=PR.parts?.[p?.sug],v=price(p?.price);return q&&v!=null&&code(p.price)==code(q.price)&&q.h.some(x=>x[1]==v)?q:null}
+function liveOf(p){const q=PR.parts?.[p?.sug],v=price(p?.price);return q&&(!p.price||p.price==cat.find(c=>c.id==p.sug)?.listed||v!=null&&code(p.price)==code(q.price)&&q.h.some(x=>x[1]==v))?q:null}
 const costOf=p=>liveOf(p)?.price||p?.price||'';
 const shopOf=p=>cat.find(c=>c.id==p?.sug)?.shop||'';
 const stockNote=q=>!q||q.stock?'':q.gone?'The shop no longer lists this':'Out of stock on '+day(q.seen);
@@ -292,7 +292,7 @@ const offersOf=k=>(PR.offers?.[k]||[]).filter(o=>https(o.link)&&!(k.startsWith('
 const offerHtml=k=>offersOf(k).map(o=>`<small class="soft">${o.stock?'Also':'Out of stock:'} ${esc(o.price)}${esc(near(o.price))} at <a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.shop)}</a></small>`).join('');
 const pastOf=q=>q&&q.h.length>1?'Price history: '+q.h.slice(-4).map(([d,v])=>money(v,code(q.price))+' on '+day(d)).join(', '):'';
 function drawAlerts(){const L=[];for(const p of parts){const q=liveOf(p),now=price(costOf(p)),c=code(costOf(p));if(now==null||q&&!q.stock)continue;
-  if(p.want>0&&now<=p.want)L.push([p,money(now,c),'At or below your '+money(+p.want,c)+' alert']);else if(q&&now<price(p.price))L.push([p,money(now,c),'Was '+p.price+' when you added it'])}
+  if(p.want>0&&now<=p.want)L.push([p,money(now,c),'At or below your '+money(+p.want,c)+' alert']);else if(q&&code(p.price)==c&&now<price(p.price))L.push([p,money(now,c),'Was '+p.price+' when you added it'])}
  $('alerts').hidden=!L.length;$('alertl').innerHTML=L.map(([p,m,w])=>`<div><span>${https(p.link)?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.name||'Untitled')}</a>`:esc(p.name||'Untitled')}<small class="soft">${esc(w)}</small></span><b>${esc(m)}</b></div>`).join('')}
 function drawCur(){const C=PR.rates?Object.keys(PR.rates).filter(k=>/^[A-Z]{3}$/.test(k)):[];$('curr').innerHTML=C.map(c=>`<option ${c==curr?'selected':''}>${c}</option>`).join('')+`<option value="" ${curr?'':'selected'}>Each shop\u2019s currency</option>`;$('curr').parentElement.hidden=!C.length;
  $('ratesn').textContent=C.length&&curr?'Shipping and import tax are not included. Exchange rates from '+day(PR.rates.date)+'.':'Shipping and import tax are not included.'}
@@ -472,7 +472,7 @@ function draw(){if(slot=='gmt'&&base.mv!='nh34')slot='hands';
  if(foc)document.querySelector(`[data-k="${CSS.escape(foc)}"]`)?.focus({preventScroll:true});
  const H=of(slot).filter(p=>!fitsOk(p));$('hid').hidden=!H.length||all;if(H.length)$('hid').textContent=(H.length==1?'1 saved part is hidden because it doesn’t fit '+bname()+': ':H.length+' saved parts are hidden because they don’t fit '+bname()+': ')+H.map(p=>(p.name||'Untitled')+' ('+fit(p).why.replace(/\.$/,'')+')').join('; ')+'.';
  const p=parts.find(p=>p.id==c);$('fit').hidden=!p;
- if(p){$('fitn').textContent=p.name||'Untitled';$('fita').textContent=atLine(p).join('. ')||'No material, color or lume set. Choose Adjust to add them.';const F=fit(p);$('fitw2').textContent=F.why;const q=liveOf(p),co=costOf(p);$('fitp').innerHTML=[co&&esc(co+near(co)),q&&q.price!=p.price?esc('It was '+p.price+' when you added it'):'',esc(stockNote(q)),esc(pastOf(q))].filter(Boolean).map(t=>`<small class="soft">${t}</small>`).join('')+(p.sug?offerHtml(p.sug):'');$('wantw').hidden=price(co)==null;$('wantc').textContent=code(co)&&'('+code(co)+')';if(document.activeElement!==$('want'))$('want').value=p.want||'';$('fitw2').className=F.ok===0?'warn':'soft';$('fitq').textContent='Does it fit '+bname()+'?';$('fitu').value=['0','1'].includes(p.fitu?.[bkey()])?p.fitu[bkey()]:'';for(const k of['s','rot','x','y'])if(document.activeElement!==$('a-'+k))$('a-'+k).value=p.adj?.[k]??(k=='s'?1:0)}
+ if(p){$('fitn').textContent=p.name||'Untitled';$('fita').textContent=atLine(p).join('. ')||'No material, color or lume set. Choose Adjust to add them.';const F=fit(p);$('fitw2').textContent=F.why;const q=liveOf(p),co=costOf(p);$('fitp').innerHTML=[co&&esc(co+near(co)),q&&p.price&&q.price!=p.price&&code(q.price)==code(p.price)?esc('It was '+p.price+' when you added it'):'',esc(stockNote(q)),esc(pastOf(q))].filter(Boolean).map(t=>`<small class="soft">${t}</small>`).join('')+(p.sug?offerHtml(p.sug):'');$('wantw').hidden=price(co)==null;$('wantc').textContent=code(co)&&'('+code(co)+')';if(document.activeElement!==$('want'))$('want').value=p.want||'';$('fitw2').className=F.ok===0?'warn':'soft';$('fitq').textContent='Does it fit '+bname()+'?';$('fitu').value=['0','1'].includes(p.fitu?.[bkey()])?p.fitu[bkey()]:'';for(const k of['s','rot','x','y'])if(document.activeElement!==$('a-'+k))$('a-'+k).value=p.adj?.[k]??(k=='s'?1:0)}
  const sum={};
  const inc=kitNow(),mv=MV[base.mv];sum[code(mv.price)]=price(mv.price);drawCur();drawAlerts();
  $('list').innerHTML=`<div><span><span class="soft">Movement</span> <a href="${mv.link}" target="_blank" rel="noopener">${mv.n}</a>${mv.out?'<small class="warn">Out of stock at namokiMODS when last checked</small>':''}${offerHtml('mv-'+base.mv)}</span><b>${esc(mv.price)}</b></div>`+Object.keys(S).filter(s=>s=='seconds'?ownSec(full()):s=='gmt'?base.mv=='nh34':s!='shroud'||base.style=='tuna'||cur(s)!='none').map(s=>{const p=parts.find(p=>p.id==cur(s));const co=costOf(p),pr=p?price(co):null,out=stockNote(liveOf(p));if(pr!=null){const c=code(co);sum[c]=(sum[c]||0)+pr}
@@ -514,7 +514,7 @@ $('sug').onclick=e=>{const t=e.target.closest('[data-try]'),a=e.target.closest('
  if(t){const c=cat.find(c=>c.id==t.dataset.try);trial=trial?.id==c.id?null:c;draw()}
  if(a)addSug(cat.filter(c=>c.id==a.dataset.add))};
 $('addall').onclick=()=>addSug(sgList(popular(slot).filter(c=>match(c)&&fitsOk(c))));
-Promise.all([fetch('parts/catalog.json').then(r=>{if(!r.ok)throw Error();return r.json()}),fetch('parts/prices.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([j,pr])=>{if(pr?.parts){PR=pr;liveMv()}cat=j.filter(c=>S[c.slot]).map(c=>({...c,price:PR.parts[c.id]?.price||c.price,file:'parts/'+(c.f||c.id)+'.webp'}));openHash();draw();loadGal();loadSrc()}).catch(()=>toast('The list of popular parts could not be loaded. Reload to try again.'));
+Promise.all([fetch('parts/catalog.json').then(r=>{if(!r.ok)throw Error();return r.json()}),fetch('parts/prices.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([j,pr])=>{if(pr?.parts){PR=pr;liveMv()}cat=j.filter(c=>S[c.slot]).map(c=>({...c,listed:c.price,price:PR.parts[c.id]?.price||c.price,file:'parts/'+(c.f||c.id)+'.webp'}));openHash();draw();loadGal();loadSrc()}).catch(()=>toast('The list of popular parts could not be loaded. Reload to try again.'));
 
 /* Claude searches the shops */
 let web=null,wctl=null,found=ls.get('found',{});const https=u=>/^https:\/\//i.test(u||'');

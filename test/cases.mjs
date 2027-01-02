@@ -1,7 +1,7 @@
 import {ROOT,CHROME,PROF,WebSocket} from './env.mjs';
 import {spawn} from 'child_process';import fs from 'fs';import http from 'http';import path from 'path';
 const T={'.html':'text/html','.json':'application/json','.webp':'image/webp'};
-const sv=http.createServer((q,r)=>{const f=path.join(ROOT,'site',decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(b)})}).listen(8792);
+const sv=http.createServer((q,r)=>{if(/prices\.json|sources\.json/.test(q.url)){r.writeHead(404);return r.end()}const f=path.join(ROOT,'site',decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(b)})}).listen(8792);
 const ch=spawn(CHROME,['--headless=new','--no-sandbox','--remote-debugging-port=9378','--user-data-dir='+PROF,'--no-first-run','about:blank'],{stdio:'ignore'});
 const Z=ms=>new Promise(r=>setTimeout(r,ms));const end=()=>{ch.kill();try{fs.rmSync(PROF,{recursive:true,force:true,maxRetries:5})}catch{}sv.close();process.exit()};setTimeout(()=>{console.log('TIMEOUT');end()},90000);
 let tg;for(let i=0;i<120&&!tg;i++){await Z(250);try{tg=(await(await fetch('http://127.0.0.1:9378/json')).json()).find(t=>t.type=='page')}catch{}}

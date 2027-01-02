@@ -1,10 +1,10 @@
 """Refresh price and stock from the shops in shops.json, and write site/parts/prices.json.
-Run from tools/:  ../.venv/bin/python prices.py [--dry] [--only 'Shop,Shop']
+Run from tools/:  ../.venv/bin/python prices.py [--dry] [--only 'Shop,Shop'] [--parts 'seconds-,strap-']
 One slow request at a time per shop, under an honest name. Shops refuse bursts, not slow readers:
 - 429 means wait. It waits as long as Retry-After says and tries once more. A second 429 ends that shop for today, and tomorrow starts with the parts read longest ago.
 - 401, 403, 430 or a robot check means no. The shop goes into refused.json and is not asked again until someone removes the line. Do not work around it.
 Old values stay when a shop cannot be read."""
-import json,os,re,sys,time,datetime,urllib.request,urllib.error,urllib.robotparser
+import collections,json,os,re,sys,time,datetime,urllib.request,urllib.error,urllib.robotparser
 from concurrent.futures import ThreadPoolExecutor
 UA='parts-price-check/1.0 (automated)';GAP=3;CODES=(401,403,430);OUT='../site/parts/prices.json';TODAY=datetime.date.today().isoformat()
 class Refused(Exception):pass
@@ -57,20 +57,26 @@ def products(s,want,P):
                 q=p['prices'];P[slug(p['permalink'])]=dict(code=p.get('sku') or '',link=p['permalink'],cur=q['currency_code'],prices=[('',int(q['price'] or 0)/10**q['currency_minor_unit'],bool(p['is_in_stock']),'')])
         if len(L)<(250 if s['feed']=='shopify' else 100):break
     for h in want:P.setdefault(h,None)
-def pick(s,p,link='',was=None,last=None):
-    """(price, in stock, variant names) for a listing, or None when its variants differ and nothing says which one is ours:
-    the variant in our link, the names read last time, the words in shops.json, or the price we already have."""
-    L=[v for v in p['prices'] if v[1]>0];m=re.search(r'variant=(\d+)',link)
+def pick(s,p,r=None,shared=False,was=None,last=None):
+    """(price, in stock, variant names) for a listing, or None when it is not clear which variant is ours.
+    r is our catalogue row. shared: several rows use this listing, one for each color, so the color must match by name."""
+    L=[v for v in p['prices'] if v[1]>0];m=re.search(r'variant=(\d+)',r['link']) if r else None
     if m and any(v[3]==m[1] for v in L):L=[v for v in L if v[3]==m[1]]
-    elif len({v[1] for v in L})>1:
-        for f in(lambda v:was and v[0] in was,lambda v:s.get('set') and s['set'].lower() in v[0].lower(),lambda v:v[1]==last):
-            M=[v for v in L if f(v)]
-            if M and len({v[1] for v in M})==1:L=M;break
+    elif shared:
+        want=r['name'].split(', ')[-1].lower();N=[v for v in L if v[0].lower()==want] or [v for v in L if ' ' in v[0] and want.endswith(v[0].lower())]
+        if not N:return None
+        L=N
+    else:
+        if r and r['slot']=='strap':L=[v for v in L if re.match(r'22\b|22mm',v[0])] or L  # most cases here take 22 mm
+        if len({v[1] for v in L})>1:
+            for f in(lambda v:was and v[0] in was,lambda v:s.get('set') and s['set'].lower() in v[0].lower(),lambda v:v[1]==last):
+                M=[v for v in L if f(v)]
+                if M and len({v[1] for v in M})==1:L=M;break
     return (L[0][1],any(v[2] for v in L),[v[0] for v in L][:6]) if L and len({v[1] for v in L})==1 else None
 def amount(t):
     m=re.search(r'\d+(\.\d+)?',str(t or '').replace(',',''));return float(m[0]) if m else None
-def main(dry,only=()):
-    cfg=load('shops.json',{})['shops'];refused=load('refused.json',{});old=load(OUT,{'parts':{},'offers':{}});rows=json.load(open('../site/parts/catalog.json'));note=[]
+def main(dry,only=(),which=('',)):
+    cfg=load('shops.json',{})['shops'];refused=load('refused.json',{});old=load(OUT,{'parts':{},'offers':{}});rows=[r for r in json.load(open('../site/parts/catalog.json')) if r['id'].startswith(tuple(which))];note=[]
     todo=[s for s in cfg if s['on'] and s['name'] not in refused and (not only or s['name'] in only)]
     parts=old['parts'];got={s['name']:{} for s in todo}
     def one(s):
@@ -80,6 +86,7 @@ def main(dry,only=()):
         except Exception as e:return OSError(f'{type(e).__name__}: {e}')
     with ThreadPoolExecutor(16) as ex:err=dict(zip([s['name'] for s in todo],ex.map(one,todo)))  # one thread a shop, so each shop still sees one slow reader
     offers=old['offers'];bad=0
+    links=collections.Counter(slug(r['link']) for r in rows)
     def merge(s):
         nonlocal bad
         P=got[s['name']];e=err[s['name']]
@@ -93,10 +100,12 @@ def main(dry,only=()):
         for r in rows:
             if r['shop']!=s['name']:continue
             if slug(r['link']) not in P:continue  # not reached today, which is not the same as gone
-            p=P[slug(r['link'])];was=parts.get(r['id'],{});h=was.get('h') or ([['2027-01-01',amount(r['price'])]] if amount(r['price']) else []);last=h[-1][1] if h else None
+            p=P[slug(r['link'])];was=parts.get(r['id'],{});cur=(p or {}).get('cur')
+            if cur and was.get('price','').split()[-1:]!=[cur]:was={}  # never compare prices in two currencies
+            h=was.get('h') or ([['2027-01-01',amount(r['price'])]] if amount(r['price']) and (not cur or r['price'].endswith(cur)) else []);last=h[-1][1] if h else None
             if not p:parts[r['id']]=dict(price=was.get('price',r['price']),stock=False,gone=True,seen=TODAY,h=h);note.append(f"{r['id']} is no longer listed: {r['link']}");continue
-            v=pick(s,p,r['link'],was.get('v'),last)
-            if not v:note.append(f"{r['id']}: several prices, skipped");continue
+            v=pick(s,p,r,links[slug(r['link'])]>1,was.get('v'),last)
+            if not v:note.append(f"{r['id']}: cannot tell which variant is ours, skipped");continue
             if last and not last/4<v[0]<last*4:note.append(f"{r['id']}: {last} to {v[0]} looks wrong, skipped. Check {r['link']}");continue
             if v[0]!=last:note.append(f"{r['id']}: {last} to {v[0]} {p['cur']}");h=(h+[[TODAY,v[0]]])[-60:]
             parts[r['id']]=dict(price=f"{v[0]:.2f} {p['cur']}",stock=v[1],seen=TODAY,h=h,**({'v':v[2]} if len(p['prices'])>1 else {}));n+=1
@@ -123,4 +132,5 @@ def main(dry,only=()):
         os.replace(OUT+'.new',OUT)  # the site is served from this folder, so never leave half a file
         if refused:json.dump(refused,open('refused.json','w'),indent=1)
     return bad
-if __name__=='__main__':sys.exit(main('--dry' in sys.argv,sys.argv[sys.argv.index('--only')+1].split(',') if '--only' in sys.argv else ()))
+def opt(k,d):return sys.argv[sys.argv.index(k)+1].split(',') if k in sys.argv else d
+if __name__=='__main__':sys.exit(main('--dry' in sys.argv,opt('--only',()),opt('--parts',('',))))
