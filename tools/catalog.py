@@ -1,6 +1,6 @@
 import json,shutil
 from PIL import Image
-R=json.load(open('../site/parts/catalog.json'));R=[r for r in R if r['n']<=15]
+R=json.load(open('../site/parts/catalog.json'));R=[r for r in R if r['n']<=15 and r['slot']!='seconds']
 for r in R:
     if r['id'] in('shroud-01','shroud-02'):r['slot']='shroud'
 T=json.load(open('shops/tn.json'))
@@ -64,6 +64,14 @@ for r in R:
     shutil.copy(f'lay/{f}.webp',f'../site/parts/{f}.webp')
     im=Image.open(src).convert('RGBA');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg=bg.convert('RGB');bg.thumbnail((320,320));bg.save(f"../site/parts/{r['id']}-photo.webp",quality=82)
     r.pop('ph')
+# seconds hands sold on their own. Names, colours, prices and fit come from search listings of these pages on 1 January 2027, since the shops refused direct reading.
+NA='https://www.namokimods.com/products/watch-hands-';WS='https://watchandstyle.net/products/'
+OLD=['nh35','nh36'];n=0;SP='Check the price and stock in the shop'
+for shop,h,nm,pr,cl,lu,mv in(('namokiMODS',NA+'lightning-second-hands','Lightning',10,['Red','Orange','Blue'],None,OLD),('namokiMODS',NA+'arrow-second-hands','Arrow',8,['Red','Orange','Blue'],None,OLD),('namokiMODS',NA+'merc-second-hands','Mercedes',10,['Red','Orange','Blue','Silver/Red'],None,OLD),('namokiMODS',NA+'trident-sec-hands','Trident',10,['Red','Orange','Blue','Yellow','Silver/Red','Black/Red'],None,OLD+['nh34']),('Watch&Style',WS+'lightning-second-hands','Lightning',None,['Yellow','Black','Silver'],None,OLD),('Watch&Style',WS+'mm-style-seconds-hand','MM',None,['Orange','Blue','Black','Silver','Gold'],'C3',OLD)):
+    for c in cl:
+        n+=1;cc=c.split('/');cur='SGD' if nm in('Lightning','Trident') else 'USD'
+        R.append(dict(id=f'seconds-{n:02d}',slot='seconds',n=n,name=f'{nm} seconds hand, '+(cc[0].lower()+(' with red tip' if len(cc)>1 else '')),price=f'{pr:.2f} {cur}' if pr else '',shop=shop,link=h,fit='' if pr else SP,attr=dict(color=cc,**(dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['Super-LumiNova C3']) if lu else {})),span=1.,hole=0,cut=False,drawn=True,fx=dict(mv=mv)))
+        im=Image.open(f'lay/seconds-{n:02d}.webp').convert('RGBA');shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg.convert('RGB').crop((190,290,590,890)).resize((213,320)).save(f'../site/parts/seconds-{n:02d}-photo.webp',quality=85)
 BZ={'kit-05':'blue','kit-02':'gold','kit-11':'black','kit-12':'silver','kit-14':'bronze'}
 for r in R:
     f=r.get('fx',{});i=r['id']
@@ -75,6 +83,6 @@ for r in R:
     if 'insert' in f['inc']:f['box']['insert']='35' if i=='shroud-36' else i[-2:]
     if 'chapter' in f['inc']:f['box']['chapter']='green' if i in('shroud-25','shroud-33','shroud-34') else 'black'
 import glob,shutil as _s
-for q in glob.glob('lay/box-*.webp'):_s.copy(q,'../site/parts/')
+for q in glob.glob('lay/box-*.webp')+glob.glob('lay/hands-*-hm.webp'):_s.copy(q,'../site/parts/')
 open('../site/parts/catalog.json','w').write('[\n'+',\n'.join(json.dumps(r) for r in R)+'\n]')
 import collections;print(len(R),collections.Counter(r['slot'] for r in R));print([ (r['id'],r['attr'].get('material')) for r in R if r['id'] in('shroud-16','shroud-24')])

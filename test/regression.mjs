@@ -15,7 +15,7 @@ await C('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{const D=JSON.pars
 const db={doc:p=>{const[c,i]=p.split('/');return{set:async d=>{await new Promise(r=>setTimeout(r,5));D[c][i]=JSON.parse(JSON.stringify(d));fire(c)},delete:async()=>{delete D[c][i];fire(c)}}},collection:c=>({onSnapshot:f=>{subs[c]=f;setTimeout(()=>fire(c),30)}})};
 let n=0;const assets={upload:async b=>({id:'up'+(++n)}),delete:async i=>{__del.push(i)}};
 const sample=async()=>({text:''});sample.limits=async()=>({images:true,webSearch:true});sample.json=async(p,o)=>{window.__ask=[p,o];return{items:[{name:'<b>Coin</b> bezel',price:'45.00 USD',shop:'Shop A',link:'https://example.com/a',why:'Fits SKX007.',attr:{material:['Titanium'],lume:['No lume'],x:['y']}},{name:'bad',link:'javascript:alert(1)'}]}};
-window.claude={use:async k=>({db,assets,sample})[k]??null}})()`});
+window.claude={use:async k=>({db,assets,sample})[k]??null};localStorage.setItem('tuna-asked','1')})()`});
 await C('Emulation.setDeviceMetricsOverride',{width:1280,height:1700,deviceScaleFactor:1,mobile:false});
 await C('Page.navigate',{url:'http://127.0.0.1:8791/'});await Z(1500);
 await E(`document.getElementById('b-all').click()`);const $='document.getElementById',sl=s=>E(`document.querySelector('[data-s="${s}"]').click()`);

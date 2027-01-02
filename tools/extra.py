@@ -45,15 +45,17 @@ def hand(a):
         if v:h['pv']=np.array(v,float)*k;h['ok']='set'
     pm=abs((mi['mu']+mi['u']*mi['hi']-mi['pv'])@mi['u'])/12.6;sec['pv']=sec['mu']+sec['u']*(sec['hi']-12.9*pm)
     if mp[2]:sec['pv']=np.array(mp[2],float)*k
-    g=(np.arange(S)+.5)/S*2*E-E;X,Y=np.meshgrid(g,g);out=np.zeros((S,S,3));oa=np.zeros((S,S))
-    for h,an in((hr,304),(mi,54),(sec,200)):
-        a=np.radians(an);ux,uy=np.sin(a),-np.cos(a);al=X*ux+Y*uy;ac=-X*uy+Y*ux
-        px=h['pv'][0]+pm*(al*h['u'][0]-ac*h['u'][1]);py=h['pv'][1]+pm*(al*h['u'][1]+ac*h['u'][0])
-        A=N.map_coordinates(N.gaussian_filter(N.binary_erosion(h['M'],iterations=2).astype(float),1),[py,px],order=1)
-        sh=N.shift(N.gaussian_filter(A,3),(5,4),order=1)*.35*(1-A);na=sh+oa*(1-sh);out=out*(oa*(1-sh)/np.maximum(na,1e-6))[...,None];oa=na
-        rgb=np.dstack([N.map_coordinates(c[...,j],[py,px],order=1) for j in range(3)]);na=A+oa*(1-A);out=(rgb*A[...,None]+out*(oa*(1-A))[...,None])/np.maximum(na,1e-6)[...,None];oa=na
-    q=np.hypot(X,Y);cap=np.clip((.95-q)*S/(2*E)+.5,0,1);bl={16,17,21,22,25,26};cc=np.array([40,42,44.]) if n in bl else np.array([205,178,120.]) if n in(19,24) else np.array([188,192,194.])
-    cc=cc*(1+.12*np.cos(2*np.arctan2(X,-Y))[...,None]);out=out*(1-cap[...,None])+cc*cap[...,None];oa=np.maximum(oa,cap);save(np.dstack([out,oa*255]),f'hands-{n}')
+    g=(np.arange(S)+.5)/S*2*E-E;X,Y=np.meshgrid(g,g)
+    for tail,HS in(('',((hr,304),(mi,54),(sec,200))),('-hm',((hr,304),(mi,54)))): # -hm: the set without its seconds hand
+      out=np.zeros((S,S,3));oa=np.zeros((S,S))
+      for h,an in HS:
+          a=np.radians(an);ux,uy=np.sin(a),-np.cos(a);al=X*ux+Y*uy;ac=-X*uy+Y*ux
+          px=h['pv'][0]+pm*(al*h['u'][0]-ac*h['u'][1]);py=h['pv'][1]+pm*(al*h['u'][1]+ac*h['u'][0])
+          A=N.map_coordinates(N.gaussian_filter(N.binary_erosion(h['M'],iterations=2).astype(float),1),[py,px],order=1)
+          sh=N.shift(N.gaussian_filter(A,3),(5,4),order=1)*.35*(1-A);na=sh+oa*(1-sh);out=out*(oa*(1-sh)/np.maximum(na,1e-6))[...,None];oa=na
+          rgb=np.dstack([N.map_coordinates(c[...,j],[py,px],order=1) for j in range(3)]);na=A+oa*(1-A);out=(rgb*A[...,None]+out*(oa*(1-A))[...,None])/np.maximum(na,1e-6)[...,None];oa=na
+      q=np.hypot(X,Y);cap=np.clip((.95-q)*S/(2*E)+.5,0,1);bl={16,17,21,22,25,26};cc=np.array([40,42,44.]) if n in bl else np.array([205,178,120.]) if n in(19,24) else np.array([188,192,194.])
+      cc=cc*(1+.12*np.cos(2*np.arctan2(X,-Y))[...,None]);out=out*(1-cap[...,None])+cc*cap[...,None];oa=np.maximum(oa,cap);save(np.dstack([out,oa*255]),f'hands-{n}{tail}')
     return n,f,hr['ok'],mi['ok'],round(pm),round(hr['L']/pm,1),round(mi['L']/pm,1),round(sec['L']/pm,1)
 def strap(a):
     k,n=a;MM=34;S=1400;px=S/(2*MM);c=np.asarray(Image.open(f'tn/{k}-strap-0').convert('RGB')).astype(float);d=255-c.min(2);m=N.binary_closing(d>16,iterations=1);l,z=N.label(N.binary_dilation(m,iterations=2));s=N.sum(m,l,range(1,z+1));P=[];out=np.zeros((S,S,4))

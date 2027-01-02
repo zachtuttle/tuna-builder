@@ -23,17 +23,19 @@ def go(n):
         h['pv']=np.array(best[1:]) if best else h['mu']+h['u']*(h['lo']+.09*L);h['ok']=bool(best)
     pm=abs((mi['mu']+mi['u']*mi['hi']-mi['pv'])@mi['u'])/12.5
     sec['pv']=sec['mu']+sec['u']*(sec['hi']-13*pm)
-    g=(np.arange(S)+.5)/S*2*E-E;X,Y=np.meshgrid(g,g);out=np.zeros((S,S,3));oa=np.zeros((S,S))
-    for h,ang in((hr,304),(mi,54),(sec,200)):
-        a=np.radians(ang);ux,uy=np.sin(a),-np.cos(a);al=X*ux+Y*uy;ac=-X*uy+Y*ux
-        px=h['pv'][0]+pm*(al*h['u'][0]-ac*h['u'][1]);py=h['pv'][1]+pm*(al*h['u'][1]+ac*h['u'][0])
-        A=N.map_coordinates(N.gaussian_filter(N.binary_erosion(h['M'],iterations=1).astype(float),.8),[py,px],order=1)
-        sh=N.shift(N.gaussian_filter(A,3),(5,4),order=1)*.35*(1-A);na=sh+oa*(1-sh);out=out*(oa*(1-sh)/np.maximum(na,1e-6))[...,None];oa=na
-        rgb=np.dstack([N.map_coordinates(c[...,k],[py,px],order=1) for k in range(3)])
-        na=A+oa*(1-A);out=(rgb*A[...,None]+out*(oa*(1-A))[...,None])/np.maximum(na,1e-6)[...,None];oa=na
-    cap=np.clip((.75-np.hypot(X,Y))*S/(2*E)+.5,0,1);col=np.median(out[(oa>.9)&(np.hypot(X,Y)<2)],0) if 1 else 0
-    out=out*(1-cap[...,None])+col*cap[...,None];oa=np.maximum(oa,cap)
-    Image.fromarray(np.dstack([out,oa*255]).clip(0,255).astype('uint8')).save(f'lay/hands-{n:02d}.webp',quality=90)
+    g=(np.arange(S)+.5)/S*2*E-E;X,Y=np.meshgrid(g,g)
+    for tail,HS in(('',((hr,304),(mi,54),(sec,200))),('-hm',((hr,304),(mi,54)))): # -hm: the set without its seconds hand
+      out=np.zeros((S,S,3));oa=np.zeros((S,S))
+      for h,ang in HS:
+          a=np.radians(ang);ux,uy=np.sin(a),-np.cos(a);al=X*ux+Y*uy;ac=-X*uy+Y*ux
+          px=h['pv'][0]+pm*(al*h['u'][0]-ac*h['u'][1]);py=h['pv'][1]+pm*(al*h['u'][1]+ac*h['u'][0])
+          A=N.map_coordinates(N.gaussian_filter(N.binary_erosion(h['M'],iterations=1).astype(float),.8),[py,px],order=1)
+          sh=N.shift(N.gaussian_filter(A,3),(5,4),order=1)*.35*(1-A);na=sh+oa*(1-sh);out=out*(oa*(1-sh)/np.maximum(na,1e-6))[...,None];oa=na
+          rgb=np.dstack([N.map_coordinates(c[...,k],[py,px],order=1) for k in range(3)])
+          na=A+oa*(1-A);out=(rgb*A[...,None]+out*(oa*(1-A))[...,None])/np.maximum(na,1e-6)[...,None];oa=na
+      cap=np.clip((.75-np.hypot(X,Y))*S/(2*E)+.5,0,1);col=np.median(out[(oa>.9)&(np.hypot(X,Y)<2)],0) if 1 else 0
+      out=out*(1-cap[...,None])+col*cap[...,None];oa=np.maximum(oa,cap)
+      Image.fromarray(np.dstack([out,oa*255]).clip(0,255).astype('uint8')).save(f'lay/hands-{n:02d}{tail}.webp',quality=90)
     return n,hr['ok'],mi['ok'],round(pm,1),round(abs((hr['mu']+hr['u']*hr['hi']-hr['pv'])@hr['u'])/pm,1)
 if __name__=='__main__':
     with Pool(5) as p:print(*p.imap(go,range(1,16)),sep='\n')

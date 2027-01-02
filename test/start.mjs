@@ -1,0 +1,46 @@
+import {ROOT,CHROME,PROF,WebSocket} from './env.mjs';
+import {spawn} from 'child_process';import fs from 'fs';import http from 'http';import path from 'path';
+const T={'.html':'text/html','.json':'application/json','.webp':'image/webp'};
+const sv=http.createServer((q,r)=>{const f=path.join(ROOT,'site',decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(b)})}).listen(8794);
+const ch=spawn(CHROME,['--headless=new','--no-sandbox','--remote-debugging-port=9380','--user-data-dir='+PROF,'--no-first-run','about:blank'],{stdio:'ignore'});
+const Z=ms=>new Promise(r=>setTimeout(r,ms));const end=()=>{ch.kill();try{fs.rmSync(PROF,{recursive:true,force:true,maxRetries:5})}catch{}sv.close();process.exit()};setTimeout(()=>{console.log('TIMEOUT');end()},90000);
+let tg;for(let i=0;i<120&&!tg;i++){await Z(250);try{tg=(await(await fetch('http://127.0.0.1:9380/json')).json()).find(t=>t.type=='page')}catch{}}
+const ws=new WebSocket(tg.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const P={};
+ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id)P[d.id]?.(d);else if(d.method=='Runtime.exceptionThrown')console.log('EXC',d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text)};
+const C=(method,params={})=>new Promise(r=>{P[++id]=r;ws.send(JSON.stringify({id,method,params}))});
+const E=async x=>{const r=await C('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});return r.result.exceptionDetails?'ERR '+r.result.exceptionDetails.exception.description:r.result.result.value};
+const shot=async n=>{const r=await C('Page.captureScreenshot',{format:'png'});fs.writeFileSync(ROOT+'/test/shots/'+n,Buffer.from(r.result.data,'base64'))};
+await C('Runtime.enable');await C('Page.enable');
+await C('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{const D=JSON.parse(sessionStorage.db||'{"parts":{},"builds":{}}'),subs={};window.__D=D;window.__del=[];const fire=c=>{sessionStorage.db=JSON.stringify(D);subs[c]?.({docs:Object.entries(D[c]).map(([id,d])=>({id,data:()=>structuredClone(d)}))})};
+const db={doc:p=>{const[c,i]=p.split('/');return{set:async d=>{await new Promise(r=>setTimeout(r,5));D[c][i]=JSON.parse(JSON.stringify(d));fire(c)},delete:async()=>{delete D[c][i];fire(c)}}},collection:c=>({onSnapshot:f=>{subs[c]=f;setTimeout(()=>fire(c),30)}})};
+let n=0;const assets={upload:async b=>({id:'up'+(++n)}),delete:async i=>{__del.push(i)}};
+const sample=async()=>({text:''});sample.limits=async()=>({images:true,webSearch:true});sample.json=async(p,o)=>{window.__ask=[p,o];return{items:[{name:'<b>Coin</b> bezel',price:'45.00 USD',shop:'Shop A',link:'https://example.com/a',why:'Fits SKX007.',attr:{material:['Titanium'],lume:['No lume'],x:['y']}},{name:'bad',link:'javascript:alert(1)'}]}};
+window.claude={use:async k=>({db,assets,sample})[k]??null}})()`});
+await C('Emulation.setDeviceMetricsOverride',{width:1280,height:1700,deviceScaleFactor:1,mobile:false});
+await C('Page.navigate',{url:'http://127.0.0.1:8794/'});await Z(1500);
+const $='document.getElementById',tx=i=>E(`${$}('${i}').textContent`),ck=i=>E(`${$}('${i}').click()`),cards=()=>E(`[...document.querySelectorAll('#st-body button')].map(b=>(b.ariaPressed=='true'?'*':'')+b.querySelector('span').innerText.replace(/\\n/g,' ~ ')).join('\\n')`);
+const ok=(n,v)=>console.log(v===true?'ok  ':'ERR ',n,v===true?'':JSON.stringify(v));const idle=async()=>{for(let i=0;i<60;i++){await Z(30);if(await E(`!${$}('fill').disabled`)===true)return}ok('finished starting',false)};const pics=()=>E(`[...document.querySelectorAll('#hold img')].map(i=>i.dataset.slot+':'+i.getAttribute('src')+':'+i.naturalWidth).join(' ')`);
+ok('first visit opens the start screen',await E(`${$}('start').open`));await Z(700);console.log(await cards());await shot('s1.png');
+ok('every picture loads',await E(`[...document.querySelectorAll('#st-body img')].every(i=>i.naturalWidth>0)`));
+ok('case first',await E(`document.querySelector('#st-body h3').textContent.includes('case type')`));
+ok('every case type is offered',await E(`[...document.querySelectorAll('#b-style option')].length==document.querySelectorAll('#st-body [data-style]').length&&document.querySelectorAll('#st-body [data-style]').length==8`));
+await ck('st-mv');ok('movement first',await E(`document.querySelector('#st-body h3').textContent.includes('movement')`));await Z(300);await shot('s2.png');
+await E(`document.querySelector('#st-body [data-mv=nh36]').click();document.querySelector('#st-body [data-style=sub]').click()`);console.log(await tx('st-sum'));
+await ck('st-go');await Z(900);console.log(await tx('toast'),'|',await pics());await shot('s3.png');
+ok('build set',await E(`${$}('b-style').value+${$}('b-mv').value=='subnh36'&&!${$}('start').open`));
+ok('parts are saved',await E(`Object.values(__D.parts).some(p=>p.sug=='case-01')&&Object.values(__D.parts).some(p=>p.sug=='dial-03')`));
+await E(`document.querySelector('#toast button').click()`);ok('undo goes back',await E(`${$}('b-style').value+${$}('b-mv').value=='tunanh35'`));
+// every combination starts, and gives no part that does not fit
+for(const s of['skx','sub','tuna','sam','sea','mas','fifty','mm300'])for(const m of['nh35','nh36','nh34','nh70']){await ck('new');await E(`document.querySelector('#st-body [data-mv=${m}]').click();document.querySelector('#st-body [data-style=${s}]').click()`);await ck('st-go');await idle();
+ const bad=await E(`document.querySelectorAll('#list .warn').length-(${JSON.stringify(m)}=='nh34'?1:0)`),sl=await E(`[...document.querySelectorAll('#hold .w>*')].map(i=>i.dataset.slot||'drawn').sort().join()`);
+ const want='bezel,case,chapter,dial,hands,insert,strap';if(bad||sl!=want)ok(s+' '+m,[bad,sl])}
+ok('all 32 combinations checked',true);
+await ck('new');await E(`document.querySelector('#st-body [data-style=sam]').click()`);await ck('st-empty');await Z(200);console.log('empty',await pics());
+await C('Page.reload');await Z(1300);ok('not shown again',await E(`!${$}('start').open&&${$}('b-style').value=='sam'`));
+await ck('help');ok('guide opens',await E(`${$}('guide').open`));await Z(200);await shot('g1.png');await E(`${$}('gd-mv').scrollIntoView()`);await Z(200);await shot('g2.png');
+ok('every movement and case has pros and cons',await E(`[...document.querySelectorAll('.gd')].length==21&&[...document.querySelectorAll('.gd')].every(a=>a.querySelectorAll('ul').length==2&&[...a.querySelectorAll('ul')].every(u=>u.children.length))`));
+await E(`document.querySelector('#guide [data-mv=nh36]').click()`);ok('guide leads to the start screen',await E(`!${$}('guide').open&&${$}('start').open&&document.querySelector('#st-body [data-mv=nh36]').ariaPressed=='true'`));await ck('st-x');
+await C('Emulation.setDeviceMetricsOverride',{width:375,height:800,deviceScaleFactor:1,mobile:true});await ck('new');await Z(500);await shot('s4.png');
+ok('fits a phone',await E(`document.documentElement.scrollWidth<=375&&${$}('start').scrollWidth<=${$}('start').clientWidth`));
+await ck('st-help');await Z(200);ok('guide fits a phone',await E(`${$}('guide').scrollWidth<=${$}('guide').clientWidth`));await shot('g3.png');
+end();

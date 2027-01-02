@@ -1,6 +1,6 @@
-# Tuna mod builder
+# Seiko mod builder
 
-A page for planning a Seiko "tuna" dive-watch mod: pick a case, bezel, insert, chapter ring, dial, hands and strap, see them together, and track price and fit.
+A page for planning a Seiko mod: start from a common case type or a movement, compare the choices in a guide, then pick a bezel, insert, chapter ring, dial, hands and strap, see them together, and track price and fit.
 
 - `site/` is the page: `index.html`, plus `parts/` with the catalogue, preview layers and shop photos.
 - `tools/` holds the scripts that draw the layers and build the catalogue, with the shop photos they use.

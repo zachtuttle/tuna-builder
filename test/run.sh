@@ -1,7 +1,7 @@
 #!/bin/bash
-# Runs the three browser tests at once. Logs and screenshots go to test/shots.
+# Runs the five browser tests at once. Logs and screenshots go to test/shots.
 cd "$(dirname "$0")" || exit 1; mkdir -p shots; fail=0
-names="regression cases box-contents"; pids=""
+names="regression cases box-contents start seconds"; pids=""
 for n in $names; do node $n.mjs > shots/$n.log 2>&1 & pids="$pids $!"; done
 set -- $names
 for p in $pids; do
