@@ -10,6 +10,8 @@ It covers the common case types that share SKX007-pattern parts:
 
 You can build around an NH35 (date), NH36 (day and date), NH34 (GMT) or NH70 (skeleton) movement.
 
+There is also a Chronograph case type, built around the battery-powered VK63 (three small dials) or VK64 (two). Its parts don't swap with the others. The pictures for it are drawings for now, and prices still need confirming with the shops.
+
 ## Open it
 
 The page runs on claude.ai or as plain files on any web server. To run it on your own computer:

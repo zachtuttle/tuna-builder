@@ -1,6 +1,6 @@
-# Adding chronographs
+# Chronographs
 
-Researched on 1 January 2027. Nothing here is built yet. Shops were limiting requests that day, so shop facts come from search listings and must be read from the product pages before any part is added.
+Researched and first built on 1 January 2027, with the VK63 and VK64. Shops were limiting requests that day, so the parts use details from search listings and drawn pictures.
 
 ## Movements
 From Seiko's movement maker (TMI): [VK63 drawing](https://www.timemodule.com/upload/category/33/spec_sheet/VK63_SS.pdf), [VK63/67 guide](https://www.timemodule.com/upload/category/33/technical_guide/VK63_TG.pdf), [VK61/64 guide](https://www.timemodule.com/upload/category/34/technical_guide/VK64_TG.pdf).
@@ -20,15 +20,19 @@ Not worth a build type yet:
 - Seiko NE88: automatic, about $550, not on TMI's product pages, and no case kit found.
 - Miyota 0S and 6S: battery chronographs with their own dials and cases.
 
-## Parts to collect
+## Parts known
 - namokiMODS (already read daily): NMK955 39 mm case (18 mm strap, 29.5-31.5 mm dials, chapter ring, crystal and pushers included), Panda, Reverse Panda (VK63) and Skipper (VK64) dials, VK stopwatch hand, VK small-dial hands, VK baton sets, VK63 and VK64 movements.
 - WR Accessories: Daytona-style 39 mm case sets, 29.5 mm dials, VK movements.
 - Tandorio: 39 mm and 41 mm VK63 cases, 29.5 mm dials, six-hand sets. The 41 mm case takes 31.5-32 mm dials, so its dials do not swap with the 39 mm ones.
 
-## App changes
-1. `ST.chrono` (39 mm, strap width from the case) and `MV.vk63`, `MV.vk64`. A chronograph case offers only VK movements, and every other case only NH ones, in `fit()`, the style menu and the start screen.
-2. Dial size in `fx`: compare a dial with its case, not with a fixed 28.5 mm. Draw at the true size.
-3. Hands: a set may hold hour, minute, stopwatch and small-dial hands, or these may be sold apart. Add slots `chrono` (stopwatch hand) and `sub` (small-dial hands), shown only on chronographs, as `gmt` is for the NH34.
-4. Drawing: small hands at the positions above; stopwatch hand parked at 12. Hide the bezel and insert slots when the case has a fixed bezel.
-5. Stop NH dials, hands, chapter rings and seconds hands being offered on chronographs, and the other way round.
-6. Typical parts, guide text, prices, share links and a test. Old saved builds and links must still open.
+## How it works in the app
+- `ST.chrono` and `MV.vk63`/`MV.vk64` carry `vk:1`. `pair()` keeps a chronograph case with a VK movement, and `hasSlot()` hides the shroud, bezel, insert and chapter ring.
+- Parts carry `fx.vk`. Cases add `dmm` (smallest and largest dial) and `lug` if the listing gives it; dials add `mm`. `fit()` compares them.
+- The `seconds` slot is the stopwatch hand on a chronograph. Each VK hand set has four pictures: whole, `-hm` (no stopwatch hand), `-vk64` (no small hand at 6) and `-vk64-hm`.
+- `tools/chrono.py` draws the parts; `vk()` in `tools/catalog.py` lists them. `test/chrono.mjs` tests it.
+
+## Still to do
+1. Read the product pages: confirm prices, stock, strap widths and the Skipper dial's size.
+2. Swap the drawings for the shops' photos, with `tools/more.py`.
+3. Add more cases, dials and hands from namokiMODS, WR Accessories and Tandorio, including 41 mm cases with their own 32 mm dials.
+4. Small-dial hands sold on their own, and the VK61 and VK67 if dials for them turn up.

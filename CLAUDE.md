@@ -1,6 +1,6 @@
 # Seiko mod builder
 
-A page for planning Seiko mods of the common SKX-pattern case types. The user's own build is a tuna-style dive watch. It was called tuna-builder until 1 January 2027. The `tuna-` browser-storage keys keep the old name; never rename them, because saved choices are under them. The default build is Tuna with an NH35.
+A page for planning Seiko mods of the common SKX-pattern case types, and chronographs (see `docs/CHRONO.md`). The user's own build is a tuna-style dive watch. It was called tuna-builder until 1 January 2027. The `tuna-` browser-storage keys keep the old name; never rename them, because saved choices are under them. The default build is Tuna with an NH35.
 
 ## Live page
 - claude.ai artifact: https://claude.ai/artifact/AxaCY3opT8rCL1fopXW1HH (slug `50a49d65-78a8-46f8-9fbe-6a42911ddaf8`), private to the user.
@@ -23,13 +23,14 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
   - `box.py` draws the included bezels, inserts and chapter rings; `extra.py [kit|dial|hand|strap]` draws cases and added parts, into `lay/`.
   - `hands.py` and `extra.py hand` also draw each set without its seconds hand (`hands-NN-hm`), used when a single seconds hand is chosen. `single.py` cuts 25-43 from Tokeilab's photos in `tk/`, `ct.py` cuts 44-62 from Crystaltimes' photos in `ct/`, and `seconds.py` draws 1-24 (all are `seconds-NN`, slot `seconds`, shown under the Hands tab). `gmt.py` cuts the NH34's GMT hands (`gmt-NN`, slot `gmt`, offered only on NH34 builds).
   - `more.py` cuts dials and hands for shops added later (Nomods, photos in `nm/`). Open dials are laid over the NH70's own photo.
+  - `chrono.py` draws the chronograph parts.
   - `catalog.py` rebuilds the catalogue and copies layers into `site/parts`. Shop thumbnails live in `tools/thumb` and are packed into one `thumbs-<slot>.webp` sheet per part type, to stay under that file limit. It can be run again safely.
   - `draw.py` has the shared drawing code. Don't run it whole: its list has old values for shroud-08, 14 and 15.
   - `photo.py` is how the first photo layers were cut. `reference/first_catalog.py` made the first 120 rows and can't be rerun, because the raw shop data isn't kept.
   - Layers in git were drawn on a Mac. Redrawing inserts on Linux uses a different font, so compare before committing.
 
 ## Testing
-- `./setup.sh` once, then `test/run.sh`. It runs the headless-Chrome tests at once; `share.mjs` covers the page away from claude.ai, and `prices.mjs` covers prices, alerts and examples with made-up data. Read the logs and screenshots in `test/shots` too: the script only catches errors and timeouts.
+- `./setup.sh` once, then `test/run.sh`. It runs the headless-Chrome tests at once; `share.mjs` covers the page away from claude.ai, and `prices.mjs` covers prices, alerts and examples with made-up data, and `chrono.mjs` covers chronographs. Read the logs and screenshots in `test/shots` too: the script only catches errors and timeouts.
 - Web search and saving are faked in the tests.
 
 ## This repo is public

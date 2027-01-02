@@ -110,6 +110,24 @@ for i,(nm,c,v) in enumerate((('silver',['Black','Silver'],43323077001306),('rose
 put('dial',40,'Skeleton, green with silver markers','39.00 USD','Nomods',f'{NO}skeleton-dial-28-5mm-green?variant=42856127201370',SK,dict(color=['Green','Silver'],**C3),dict(win='none',mv=['nh70'],open=1,feet=[3]),'nm/skel-green-0.jpg',cut=True)
 for i,(c,v) in enumerate((('Silver',43323076214874),('Gold',43323076247642),('Rose gold',43323076280410))):
     put('hands',27+i,'Baton V1, '+c.lower(),'28.00 USD','Nomods',f'{NO}oak-hands-v1?variant={v}','',dict(finish=['Polished'],color=[c.replace('Rose g','G')],**C3),dict(mv=['nh35','nh36','nh70']),f'nm/hands-{i}.jpg')
+# chronograph parts for the Seiko VK63 and VK64, drawn by chrono.py. Details come from search listings of these pages on 1 January 2027, since the shops were limiting requests. dmm: dial sizes a case takes, mm: a dial's own size.
+def vk(slot,n,name,price,shop,link,fit,attr,fx,span=1.):
+    i=f'{slot}-{n:02d}';src=Image.open(f'lay/{i}.webp').convert('RGBA');bg=Image.new('RGBA',src.size,'white');bg.alpha_composite(src);bg=bg.convert('RGB');(bg.crop((190,100,590,700)) if slot=='seconds' else bg).save(f'thumb/{i}-photo.webp',quality=85)
+    R.append(dict(id=i,slot=slot,n=n,name=name,price=price,shop=shop,link=link,fit=fit,attr=attr,span=span,hole=0,cut=slot=='dial',drawn=True,fx=dict(vk=1,**fx)))
+    for t in('','-hm','-vk64','-vk64-hm') if slot=='hands' else('',):shutil.copy(f'lay/{i}{t}.webp','../site/parts/')
+NM='https://www.namokimods.com/products/';WR='https://wraccessories.com/products/';TD='https://tandoriowatch.com/products/';V2=['vk63','vk64'];SP='Check the strap width with the shop'
+vk('case',16,'NMK955 chronograph case, steel','106.00 USD','namokiMODS',NM+'nmk955-vk-chronograph-case-steel-finish','Chapter ring, crystal, crown and pushers included. 18 mm strap',dict(color=['Silver'],includes=['Case','Crown','Pushers','Crystal','Chapter ring','Caseback']),dict(st='chrono',mv=V2,lug=18,dmm=[29.5,31.5]),span=1.4286)
+vk('case',17,'Daytona-style case set, steel bezel','69.90 USD','WR Accessories',WR+'stainless-steel-seikona-case-set-for-daytona-seiko-vk63-mod-oyster-style-stainless-steel-bezel',SP,dict(material=['Stainless steel'],color=['Silver']),dict(st='chrono',mv=V2,dmm=[29.5,29.5]),span=1.4286)
+vk('case',18,'Daytona-style case set, carbon fiber, white scale','275.00 USD','WR Accessories',WR+'carbon-fiber-seikona-case-set-for-daytona-seiko-mod-white-scale',SP,dict(material=['Carbon fiber'],color=['Black','White']),dict(st='chrono',mv=['vk63'],dmm=[29,29.5]),span=1.4286)
+DS=29.5/28.5
+vk('dial',41,'Panda chronograph, silver with black small dials','45.00 USD','namokiMODS',NM+'watch-dial-panda-chronograph','Three small dials',dict(color=['Silver','Black']),dict(mv=['vk63'],mm=29.5),span=DS)
+vk('dial',42,'Reverse Panda chronograph, black with silver small dials','59.00 SGD','namokiMODS',NM+'watch-dial-reverse-panda-chronograph','Three small dials',dict(color=['Black','Silver']),dict(mv=['vk63'],mm=29.5),span=DS)
+vk('dial',43,'Skipper chronograph','46.00 USD','namokiMODS',NM+'watch-dial-skipper-chronograph','Two small dials. The shop gives both 29.5 and 30.5 mm, so ask before buying',dict(color=['Blue','Red','Green']),dict(mv=['vk64'],mm=29.5),span=DS)
+for n,c in((44,'black'),(45,'white')):vk('dial',n,'Two-eye chronograph, '+c,'13.23 USD','Tandorio',TD+'29-5mm-dial-for-vk64-movement','Two small dials',dict(color=[c.title()],lume=['Lumed']),dict(mv=['vk64'],mm=29.5),span=DS)
+SL=dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['Super-LumiNova C3'])
+for n,c in((30,'Steel'),(31,'Black')):vk('hands',n,'VK Baton bundle, '+c.lower(),'40.00 SGD','namokiMODS',NM+'watch-hands-bundle-vk-baton-'+c.lower(),'Hour, minute, stopwatch and small-dial hands',dict(color=[c.replace('Steel','Silver')],**SL),dict(mv=V2))
+vk('hands',32,'Six-hand VK set, black edge','6.62 USD','Tandorio',TD+'vk63-watch-hands-black-edge','Hour, minute, stopwatch and small-dial hands',dict(color=['Silver','Black'],lume=['Lumed'],lumeColor=['Green']),dict(mv=['vk63']))
+for n,c in((63,'Steel'),(64,'Black'),(65,'Gold')):vk('seconds',n,'VK stopwatch hand, '+c.lower(),'12.00 SGD','namokiMODS',NM+'watch-hands-vk-chrono-hand','',dict(color=[c.replace('Steel','Silver')]),dict(mv=V2))
 for r in R:
     if r['id'] in('shroud-16','shroud-23'):r['price']='92.00 USD'  # first recorded as 112.50 USD, but that was the shop's Singapore dollar price
 BZ={'kit-05':'blue','kit-02':'gold','kit-11':'black','kit-12':'silver','kit-14':'bronze'}

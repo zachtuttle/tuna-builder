@@ -23,7 +23,7 @@ const ok=(n,v)=>console.log(v===true?'ok  ':'ERR ',n,v===true?'':JSON.stringify(
 ok('first visit opens the start screen',await E(`${$}('start').open`));await Z(700);console.log(await cards());await shot('s1.png');
 ok('every picture loads',await E(`[...document.querySelectorAll('#st-body img')].every(i=>i.naturalWidth>0)`));
 ok('case first',await E(`document.querySelector('#st-body h3').textContent.includes('case type')`));
-ok('every case type is offered',await E(`[...document.querySelectorAll('#b-style option')].length==document.querySelectorAll('#st-body [data-style]').length&&document.querySelectorAll('#st-body [data-style]').length==8`));
+ok('every case type is offered',await E(`[...document.querySelectorAll('#b-style option')].length==document.querySelectorAll('#st-body [data-style]').length&&document.querySelectorAll('#st-body [data-style]').length==9`));
 await ck('st-mv');ok('movement first',await E(`document.querySelector('#st-body h3').textContent.includes('movement')`));await Z(300);await shot('s2.png');
 await E(`document.querySelector('#st-body [data-mv=nh36]').click();document.querySelector('#st-body [data-style=sub]').click()`);console.log(await tx('st-sum'));
 await ck('st-go');await Z(900);console.log(await tx('toast'),'|',await pics());await shot('s3.png');
@@ -38,7 +38,7 @@ ok('all 32 combinations checked',true);
 await ck('new');await E(`document.querySelector('#st-body [data-style=sam]').click()`);await ck('st-empty');await Z(200);console.log('empty',await pics());
 await C('Page.reload');await Z(1300);ok('not shown again',await E(`!${$}('start').open&&${$}('b-style').value=='sam'`));
 await ck('help');ok('guide opens',await E(`${$}('guide').open`));await Z(200);await shot('g1.png');await E(`${$}('gd-mv').scrollIntoView()`);await Z(200);await shot('g2.png');
-ok('every movement and case has pros and cons',await E(`[...document.querySelectorAll('.gd')].length==21&&[...document.querySelectorAll('.gd')].every(a=>a.querySelectorAll('ul').length==2&&[...a.querySelectorAll('ul')].every(u=>u.children.length))`));
+ok('every movement and case has pros and cons',await E(`[...document.querySelectorAll('.gd')].length==22&&[...document.querySelectorAll('.gd')].every(a=>a.querySelectorAll('ul').length==2&&[...a.querySelectorAll('ul')].every(u=>u.children.length))`));
 await E(`document.querySelector('#guide [data-mv=nh36]').click()`);ok('guide leads to the start screen',await E(`!${$}('guide').open&&${$}('start').open&&document.querySelector('#st-body [data-mv=nh36]').ariaPressed=='true'`));await ck('st-x');
 await C('Emulation.setDeviceMetricsOverride',{width:375,height:800,deviceScaleFactor:1,mobile:true});await ck('new');await Z(500);await shot('s4.png');
 ok('fits a phone',await E(`document.documentElement.scrollWidth<=375&&${$}('start').scrollWidth<=${$}('start').clientWidth`));

@@ -4,7 +4,7 @@
 Only catalogue parts are kept. Someone's own parts and links are dropped, so a stranger's link cannot put anything on the page."""
 import base64,json,re,sys
 G='../site/gallery.json';C={r['id']:r['slot'] for r in json.load(open('../site/parts/catalog.json'))}
-STYLES={'tuna','skx','sub','fifty','mas','sam','sea','mm300'};MOVES={'nh35','nh36','nh34','nh70'}
+STYLES={'tuna','skx','sub','fifty','mas','sam','sea','mm300','chrono'};MOVES={'nh35','nh36','nh34','nh70','vk63','vk64'}
 def check(b):
     bad=[]
     if b.get('v')!=1 or b.get('s') not in STYLES or b.get('m') not in MOVES or not str(b.get('n','')).strip():bad.append('no name, or an unknown style or movement')
