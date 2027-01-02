@@ -94,6 +94,8 @@ for n,(h,t,pr,ok) in enumerate(json.load(open('tk/gmt.json')),1):
     st,c,lu=re.fullmatch(r'gmt-hand-(sbge253|br|t-pro|snr025)-?(.*?)-?(c3|bgw9)',h).groups();nm={'t-pro':'T Pro'}.get(st,st.upper());say={'':'silver','rold-gold':'rose gold','gold-color':'gold'}.get(c,c.replace('-',' '))
     R.append(dict(id=f'gmt-{n:02d}',slot='gmt',n=n,name=f'{nm} style GMT hand, {say}, {lu.upper()}',price=pr+' USD',shop='Tokeilab',link='https://tokeilab.com/products/'+h,fit='',attr=dict(color=[CN.get(c,c.title())],lume=['Lumed'],lumeColor=['Green' if lu=='c3' else 'Blue'],lumeType=[lu.upper()]),span=1.,hole=0,cut=False,fx={}))
     shutil.copy(f'lay/gmt-{n:02d}.webp','../site/parts/');im=Image.open('tk/'+h.replace('gmt-hand','gmt')+'.jpg');im.thumbnail((320,320));im.save(f'thumb/gmt-{n:02d}-photo.webp',quality=80)
+for r in R:
+    if r['id'] in('shroud-16','shroud-23'):r['price']='92.00 USD'  # first recorded as 112.50 USD, but that was the shop's Singapore dollar price
 BZ={'kit-05':'blue','kit-02':'gold','kit-11':'black','kit-12':'silver','kit-14':'bronze'}
 for r in R:
     f=r.get('fx',{});i=r['id']

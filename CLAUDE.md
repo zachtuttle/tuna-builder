@@ -37,6 +37,6 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
 
 ## Rules of thumb
 - Shops limit bursts, not slow readers. On 1 January 2027 several answered 429 to whole-catalogue reads, then answered normally to one slow, honestly named request for `/products/<handle>.js`. So read only our own listings, several seconds apart, and obey `Retry-After`. Stop at a 401, 403 or robot check, and never disguise the client or route around a block. Shops that do allow it: tokeilab.com, usa.crystaltimes.net, www.seikomods.com, wraccessories.com (its terms bar reusing content, so no photos), theyobokies.com, ajuicet.com, lcbistore.com, parts.meridiano.fr. Long Island Watch's terms bar reusing its photos. Check lug width (22 mm), dial (28.5 mm), insert (38 mm) and NH35 support before adding a part. Record only what the listing or its photos show, and say where the price came from.
-- Currencies differ: DLW is SGD, Watch&Style is PHP, the rest are USD. Prices come from `tools/prices.py`.
+- Currencies differ: DLW is SGD, Watch&Style is PHP, the rest are USD. A Shopify feed never says its currency, and namokiMODS and Weezmods are really in SGD, so `ask` in `tools/shops.json` requests USD and the script checks each shop's page before using it. Prices come from `tools/prices.py`.
 - Say "to try" while browsing parts. Only the finished build's list is called "Parts to buy".
 - Tell the user an artifact was "updated", not "published".
