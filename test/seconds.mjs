@@ -24,9 +24,9 @@ const has=async(n,a,b)=>{await Z(150);const g=await pics();ok(n,g.includes(a)&&(
 await ck('fill');await idle();await E(`document.querySelector('[data-s=hands]').click()`);
 ok('hands tab has both choices',await E(`!${$}('hsw').hidden&&${$}('h-set').ariaPressed=='true'&&document.querySelectorAll('[data-s]').length==8`));
 await has('a set shows all its hands','hands:parts/hands-16.webp:900','seconds:');
-await ck('h-sec');ok('single hands are listed',await E(`document.querySelectorAll('#sug article').length==24&&${$}('h-sec').ariaPressed=='true'&&document.querySelector('[data-s=hands]').ariaPressed=='true'`));
+await ck('h-sec');ok('single hands are listed',await E(`document.querySelectorAll('#sug article').length==43&&${$}('h-sec').ariaPressed=='true'&&document.querySelector('[data-s=hands]').ariaPressed=='true'`));
 await E(`document.querySelector('[data-try="seconds-04"]').click()`);await has('trying one replaces only the seconds hand','hands:parts/hands-16-hm.webp:900');await has('and shows it','seconds-04.webp:900');
-await add('seconds-02');await idle();await has('adding one','hands:parts/hands-16-hm.webp:900 seconds:parts/seconds-02.webp:900');
+await E(`document.querySelector('[data-try="seconds-38"]').click()`);await has('a real photo hand shows','seconds-38.webp:900');await shot('h3.png');await add('seconds-02');await idle();await has('adding one','hands:parts/hands-16-hm.webp:900 seconds:parts/seconds-02.webp:900');
 const L=await list();console.log(L);ok('both are priced, and the note says to buy both',/Hands SBBN015 Tuna, silver25/.test(L)&&/Lightning seconds hand, orange/.test(L)&&/Buy both: SBBN015 Tuna, silver/.test(L)&&/left over/.test(L)&&/10\.00 SGD/.test(L)||L);await shot('h1.png');
 await E(`${$}('bname').value='Two';${$}('saveb').requestSubmit()`);await Z(200);
 await ck('h-set');await add('hands-01');await idle();await has('choosing a set applies the whole set','hands:parts/hands-01.webp:900','seconds:');console.log(await tx('toast'));

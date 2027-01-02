@@ -72,6 +72,12 @@ for shop,h,nm,pr,cl,lu,mv in(('namokiMODS',NA+'lightning-second-hands','Lightnin
         n+=1;cc=c.split('/');cur='SGD' if nm in('Lightning','Trident') else 'USD'
         R.append(dict(id=f'seconds-{n:02d}',slot='seconds',n=n,name=f'{nm} seconds hand, '+(cc[0].lower()+(' with red tip' if len(cc)>1 else '')),price=f'{pr:.2f} {cur}' if pr else '',shop=shop,link=h,fit='' if pr else SP,attr=dict(color=cc,**(dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['Super-LumiNova C3']) if lu else {})),span=1.,hole=0,cut=False,drawn=True,fx=dict(mv=mv)))
         im=Image.open(f'lay/seconds-{n:02d}.webp').convert('RGBA');shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg.convert('RGB').crop((190,290,590,890)).resize((213,320)).save(f'../site/parts/seconds-{n:02d}-photo.webp',quality=85)
+# Tokeilab's single seconds hands, cut from its own photos by single.py. Names, colours and prices come from its product feed on 1 January 2027. Its pages name no movement.
+from single import JOBS
+for n,st,c in JOBS:
+    nm={'skx007':'SKX007','sm120':'SM120'}[st];h=f'second-hand-{st}-{c}' if (st,c) not in(('sm120','sky-blue'),('sm120','grey')) else {'sky-blue':'second-hand-sm120-skx-blue','grey':'new-item-a-second-hand-sm120-style-grey'}[c]
+    R.append(dict(id=f'seconds-{n:02d}',slot='seconds',n=n,name=f"{nm} style seconds hand, {c.replace('-',' ')}",price='9.95 USD',shop='Tokeilab',link='https://tokeilab.com/products/'+h,fit='',attr=dict(color=[{'sky-blue':'Blue','gunmetal':'Gray','grey':'Gray'}.get(c,c.title())],**(dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['Super-LumiNova C3']) if st=='skx007' else {})),span=1.,hole=0,cut=False,fx=dict(mv=[])))
+    shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');im=Image.open(f'tk/{st}-{c}.jpg');im.thumbnail((320,320));im.save(f'../site/parts/seconds-{n:02d}-photo.webp',quality=82)
 BZ={'kit-05':'blue','kit-02':'gold','kit-11':'black','kit-12':'silver','kit-14':'bronze'}
 for r in R:
     f=r.get('fx',{});i=r['id']

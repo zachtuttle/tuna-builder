@@ -33,8 +33,9 @@ Then open http://localhost:8080. Run this way, everything works except two thing
 
 ## Good to know
 
-- Prices and stock were checked on 1 January 2027, except for the single seconds hands, whose details come from search listings. Check the shop before you buy.
-- Many previews are drawn to match shop photos or listings, so the real part may look a little different.
+- Prices and stock were checked on 1 January 2027, except for the single seconds hands from namokiMODS and Watch&Style, whose details come from search listings. Check the shop before you buy.
+- Tokeilab's single seconds hands are cut from real photos. Its pages don't say which movements they fit, so ask before you buy.
+- Many other previews are drawn to match shop photos or listings, so the real part may look a little different.
 - Fit notes are a guide. Confirm them against the listing for the exact part.
 - This is a hobby project with no connection to Seiko or the shops it links to.
 

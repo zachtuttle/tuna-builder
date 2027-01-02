@@ -13,7 +13,7 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
 - `site/parts/catalog.json`: one line per part. `fx` holds fit facts; `fx.inc` is what comes in the box and `fx.box` names its pictures. Written by `tools/catalog.py`, so edit that, not the JSON.
 - `tools/`: run from inside that folder with `../.venv/bin/python`.
   - `box.py` draws the included bezels, inserts and chapter rings; `extra.py [kit|dial|hand|strap]` draws cases and added parts, into `lay/`.
-  - `hands.py` and `extra.py hand` also draw each set without its seconds hand (`hands-NN-hm`), used when a single seconds hand is chosen. `seconds.py` draws those single hands (`seconds-NN`, slot `seconds`, shown under the Hands tab).
+  - `hands.py` and `extra.py hand` also draw each set without its seconds hand (`hands-NN-hm`), used when a single seconds hand is chosen. `single.py` cuts 25-43 from Tokeilab's photos in `tk/`, and `seconds.py` draws 1-24 (all are `seconds-NN`, slot `seconds`, shown under the Hands tab).
   - `catalog.py` rebuilds the catalogue and thumbnails and copies layers into `site/parts`. It can be run again safely.
   - `draw.py` has the shared drawing code. Don't run it whole: its list has old values for shroud-08, 14 and 15.
   - `photo.py` is how the first photo layers were cut. `reference/first_catalog.py` made the first 120 rows and can't be rerun, because the raw shop data isn't kept.
@@ -28,6 +28,6 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
 - Commits must use the GitHub no-reply address. It is set in this clone's own git config; set it again in any new clone.
 
 ## Rules of thumb
-- Shopify shops: `/products.json?limit=250&page=N` and `/products/<handle>.js` worked at first, but on 1 January 2027 they answered 429. Stop at a refusal and do not work around it. The single seconds hands came from search listings instead. Check lug width (22 mm), dial (28.5 mm), insert (38 mm) and NH35 support before adding a part. Record only what the listing or its photos show, and say where the price came from.
+- Shopify shops: `/products.json?limit=250&page=N` and `/products/<handle>.js` worked at first, but on 1 January 2027 they answered 429. Stop at a refusal and do not work around it. Single seconds hands 1-24 came from search listings instead. Shops that do allow it: tokeilab.com, usa.crystaltimes.net, www.seikomods.com, wraccessories.com (its terms bar reusing content, so no photos), theyobokies.com, ajuicet.com, lcbistore.com, parts.meridiano.fr. Long Island Watch's terms bar reusing its photos. Check lug width (22 mm), dial (28.5 mm), insert (38 mm) and NH35 support before adding a part. Record only what the listing or its photos show, and say where the price came from.
 - Currencies differ: DLW is SGD, Watch&Style is PHP, the rest are USD. Prices and stock were last checked 1 January 2027.
 - Tell the user an artifact was "updated", not "published".
