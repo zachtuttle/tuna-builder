@@ -1,6 +1,6 @@
 # Hosting options
 
-Read on 1 January 2027, mostly through a tool that summarises pages, so check a price or rule at its link before relying on it. For now it runs privately on the home server with Tailscale Serve. Nothing is chosen for a public site. Costs leave out a domain name and AI use.
+Read on 1 January 2027, mostly through a tool that summarises pages, so check a price or rule at its link before relying on it. For now it runs on the home server, temporarily open to everyone through Tailscale Funnel. Nothing is chosen for a lasting public site. Costs leave out a domain name and AI use.
 
 The site is plain files (about 15 MB), so any of these can serve it. Saved builds, share links, price comparison and in-page price alerts already work with no server.
 

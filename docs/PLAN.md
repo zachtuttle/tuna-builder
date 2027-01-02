@@ -25,7 +25,7 @@ No hosting choice is made yet, so every feature must work as plain files on any 
 - Whether AI search and photo fitting are worth paying for off claude.ai
 
 ## Running at home
-The site runs on the owner's home server and is shared only inside their Tailscale network. Three user units in `tools/systemd/` do it. To set it up on another machine, copy them to `~/.config/systemd/user/`, then:
+The site runs on the owner's home server. Since 1 January 2027 it is open to anyone with the address, through Tailscale Funnel, until the owner closes it. Three user units in `tools/systemd/` do it. To set it up on another machine, copy them to `~/.config/systemd/user/`, then:
 
 ```
 systemctl --user daemon-reload
@@ -33,7 +33,14 @@ systemctl --user enable --now seiko-web.service seiko-daily.timer
 tailscale serve --bg --https=8443 http://127.0.0.1:8780
 ```
 
-Use `serve`, never `funnel`: Funnel makes a port public. `tailscale serve status` must say "tailnet only" for 8443.
+That address works only inside the owner's Tailscale network. To open it to everyone, and to close it again:
+
+```
+tailscale funnel --bg --https=8443 http://127.0.0.1:8780
+tailscale serve --bg --https=8443 http://127.0.0.1:8780
+```
+
+The second command makes it private again. `tailscale serve status` shows which it is: "Funnel on" or "tailnet only". Port 443 on the same server belongs to another project, so always name port 8443. While it is open, responses ask search engines not to list it.
 
 ### Letting chosen people in
 Tailscale can share this one machine with someone outside the network. They need a free Tailscale account.

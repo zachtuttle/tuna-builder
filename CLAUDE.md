@@ -17,7 +17,7 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
 - `site/parts/catalog.json`: one line per part. `fx` holds fit facts; `fx.inc` is what comes in the box and `fx.box` names its pictures. Written by `tools/catalog.py`, so edit that, not the JSON.
 - `site/parts/prices.json`: latest price, stock, price history, offers in other shops and exchange rates. Written by `tools/prices.py`, which asks only the shops in `tools/shops.json`. `tools/daily.sh` runs it and `tools/sources.py` every night at 00:30.
 - `site/sources.json`: other shops found by `tools/sources.py`. Adding one to `tools/shops.json` is the owner's decision.
-- `tools/serve.py` and `tools/systemd/`: the private copy on the home server. It serves `site/` from this folder, so run the tests before leaving an edit in place.
+- `tools/serve.py` and `tools/systemd/`: the copy on the home server, open to the internet for now (see `docs/PLAN.md`). Only `site/` is served, so put nothing private there. It serves `site/` from this folder, so run the tests before leaving an edit in place.
 - `site/gallery.json`: example builds. Check or add with `tools/gallery.py`.
 - `tools/`: run from inside that folder with `../.venv/bin/python`.
   - `box.py` draws the included bezels, inserts and chapter rings; `extra.py [kit|dial|hand|strap]` draws cases and added parts, into `lay/`.
