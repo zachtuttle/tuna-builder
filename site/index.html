@@ -791,7 +791,11 @@ $('sh-u').onclick=async()=>{if(!ready()||busy||!shown2)return;picks=full();saveP
 /* backup: one file with every part, photo and build */
 const asData=async u=>{const b=await(await fetch(u)).blob();return new Promise((y,n)=>{const f=new FileReader();f.onload=()=>y(f.result);f.onerror=n;f.readAsDataURL(b)})};
 $('bkup').onclick=async()=>{if(!ready())return;try{const files={};for(const p of parts)for(const i of[p.img,p.orig])if(i&&!files[i])files[i]=await asData(imgUrl(i));
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'seiko-mod-builder',v:1,parts:parts.map(({local,localOrig,...p})=>p),builds,files})],{type:'application/json'}));a.download='seiko-mod-builder-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);toast('Backup saved to your downloads')}catch(e){toast('Could not make the backup: '+(e?.message||'unknown error'))}};
+  const data=new Blob([JSON.stringify({app:'seiko-mod-builder',v:1,parts:parts.map(({local,localOrig,...p})=>p),builds,files})],{type:'application/json'}),filename='seiko-mod-builder-'+new Date().toISOString().slice(0,10)+'.json';
+  if(window.claude?.use){const d=await window.claude.use('downloads').catch(()=>null);if(!d)return toast('This view cannot save files. Open the page in a browser to save a backup.');
+   try{await d.save({filename,data})}catch(e){if(e?.code=='declined')return;throw e}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+  toast('Backup saved to your downloads')}catch(e){toast('Could not make the backup: '+(e?.message||'unknown error'))}};
 $('bkin').onclick=()=>$('bkf').click();
 $('bkf').onchange=async()=>{const f=$('bkf').files[0];$('bkf').value='';if(!f||!ready()||busy)return;busy=true;let n=0,m=0;
  try{let j;try{j=JSON.parse(await f.text())}catch{}if(j?.app!='seiko-mod-builder'||j.v!==1||!Array.isArray(j.parts)||!Array.isArray(j.builds))throw Error('this is not a backup from this page');
