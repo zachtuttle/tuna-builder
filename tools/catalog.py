@@ -63,7 +63,7 @@ for r in R:
     if r['id'] not in ph:continue
     f,src=ph[r['id']];r['ph']=r['id']
     shutil.copy(f'lay/{f}.webp',f'../site/parts/{f}.webp')
-    im=Image.open(src).convert('RGBA');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg=bg.convert('RGB');bg.thumbnail((320,320));bg.save(f"../site/parts/{r['id']}-photo.webp",quality=82)
+    im=Image.open(src).convert('RGBA');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg=bg.convert('RGB');bg.thumbnail((320,320));bg.save(f"thumb/{r['id']}-photo.webp",quality=82)
     r.pop('ph')
 # seconds hands sold on their own. Names, colours, prices and fit come from search listings of these pages on 1 January 2027, since the shops refused direct reading.
 NA='https://www.namokimods.com/products/watch-hands-';WS='https://watchandstyle.net/products/'
@@ -72,13 +72,13 @@ for shop,h,nm,pr,cl,lu,mv in(('namokiMODS',NA+'lightning-second-hands','Lightnin
     for c in cl:
         n+=1;cc=c.split('/');cur='SGD' if nm in('Lightning','Trident') else 'USD'
         R.append(dict(id=f'seconds-{n:02d}',slot='seconds',n=n,name=f'{nm} seconds hand, '+(cc[0].lower()+(' with red tip' if len(cc)>1 else '')),price=f'{pr:.2f} {cur}' if pr else '',shop=shop,link=h,fit='' if pr else SP,attr=dict(color=cc,**(dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['Super-LumiNova C3']) if lu else {})),span=1.,hole=0,cut=False,drawn=True,fx=dict(mv=mv)))
-        im=Image.open(f'lay/seconds-{n:02d}.webp').convert('RGBA');shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg.convert('RGB').crop((190,290,590,890)).resize((213,320)).save(f'../site/parts/seconds-{n:02d}-photo.webp',quality=85)
+        im=Image.open(f'lay/seconds-{n:02d}.webp').convert('RGBA');shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg.convert('RGB').crop((190,290,590,890)).resize((213,320)).save(f'thumb/seconds-{n:02d}-photo.webp',quality=85)
 # Tokeilab's single seconds hands, cut from its own photos by single.py. Names, colours and prices come from its product feed on 1 January 2027. Its pages name no movement.
 from single import JOBS
 for n,st,c in JOBS:
     nm={'skx007':'SKX007','sm120':'SM120'}[st];h=f'second-hand-{st}-{c}' if (st,c) not in(('sm120','sky-blue'),('sm120','grey')) else {'sky-blue':'second-hand-sm120-skx-blue','grey':'new-item-a-second-hand-sm120-style-grey'}[c]
     R.append(dict(id=f'seconds-{n:02d}',slot='seconds',n=n,name=f"{nm} style seconds hand, {c.replace('-',' ')}",price='9.95 USD',shop='Tokeilab',link='https://tokeilab.com/products/'+h,fit='',attr=dict(color=[{'sky-blue':'Blue','gunmetal':'Gray','grey':'Gray'}.get(c,c.title())],**(dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['C3']) if st=='skx007' else {})),span=1.,hole=0,cut=False,fx=dict(mv=[])))
-    shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');im=Image.open(f'tk/{st}-{c}.jpg');im.thumbnail((320,320));im.save(f'../site/parts/seconds-{n:02d}-photo.webp',quality=82)
+    shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');im=Image.open(f'tk/{st}-{c}.jpg');im.thumbnail((320,320));im.save(f'thumb/seconds-{n:02d}-photo.webp',quality=82)
 # Crystaltimes' single seconds hands, cut from its own photos by ct.py. Details come from its product feed on 1 January 2027, which lists the movements they fit.
 import ct
 CU={('MM300','Black'):'hands/mm300-colored-seconds-hand-black-ct8113',('MM300','Blue'):'hands/mm300-colored-seconds-hand-blue-ct8112',('MM300','Silver'):'hands/mm300-colored-seconds-hand-silver-ct8111',('MM300','Orange'):'hands/mm300-colored-seconds-hand-orange-ct8110'}
@@ -87,13 +87,13 @@ CU|={('Lightning',c):LB+f'lightning-bolt-colored-second-hand-{c.lower()}-ct{n}' 
 CU|={(s,c):(LB if s!='Mercedes' else 'products/')+f'ct{n}-{s.lower()}-colored-second-hand-{c.lower()}' for s,a in(('Trident',871),('Arrow',868),('Mercedes',858)) for c,n in zip(('Orange','Blue','Red') if s=='Trident' else ('Red','Blue','Orange'),range(a,a+3))}
 for n,(f,nm,c,*_) in ct.JOBS:
     R.append(dict(id=f'seconds-{n:02d}',slot='seconds',n=n,name=f'{nm} seconds hand, {c.lower()}'+(', 9 mm' if nm=='MM300' else ''),price='12.00 USD',shop='Crystaltimes USA',link='https://usa.crystaltimes.net/shop/'+CU[nm,c]+'/',fit='',attr=dict(color=[c],**(dict(lume=['Lumed'],lumeColor=['Green'],lumeType=['C3']) if nm in('Arrow','Mercedes') else {})),span=1.,hole=0,cut=False,fx=dict(mv=['nh35','nh36','nh70'])))
-    shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');im=Image.open(f'lay/seconds-{n:02d}.webp');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg.convert('RGB').crop((190,290,590,890)).resize((213,320)).save(f'../site/parts/seconds-{n:02d}-photo.webp',quality=85)
+    shutil.copy(f'lay/seconds-{n:02d}.webp','../site/parts/');im=Image.open(f'lay/seconds-{n:02d}.webp');bg=Image.new('RGBA',im.size,'white');bg.alpha_composite(im);bg.convert('RGB').crop((190,290,590,890)).resize((213,320)).save(f'thumb/seconds-{n:02d}-photo.webp',quality=85)
 # Tokeilab's GMT hands, for the NH34, cut from its photos by gmt.py. Its pages name no movement.
 CN={'':'Silver','gold-color':'Gold','blue-metal':'Blue','tiffany-blue':'Blue','grey':'Gray','gunmetal':'Gray','rose-gold':'Gold','rold-gold':'Gold'}
 for n,(h,t,pr,ok) in enumerate(json.load(open('tk/gmt.json')),1):
     st,c,lu=re.fullmatch(r'gmt-hand-(sbge253|br|t-pro|snr025)-?(.*?)-?(c3|bgw9)',h).groups();nm={'t-pro':'T Pro'}.get(st,st.upper());say={'':'silver','rold-gold':'rose gold','gold-color':'gold'}.get(c,c.replace('-',' '))
     R.append(dict(id=f'gmt-{n:02d}',slot='gmt',n=n,name=f'{nm} style GMT hand, {say}, {lu.upper()}',price=pr+' USD',shop='Tokeilab',link='https://tokeilab.com/products/'+h,fit='',attr=dict(color=[CN.get(c,c.title())],lume=['Lumed'],lumeColor=['Green' if lu=='c3' else 'Blue'],lumeType=[lu.upper()]),span=1.,hole=0,cut=False,fx={}))
-    shutil.copy(f'lay/gmt-{n:02d}.webp','../site/parts/');im=Image.open('tk/'+h.replace('gmt-hand','gmt')+'.jpg');im.thumbnail((320,320));im.save(f'../site/parts/gmt-{n:02d}-photo.webp',quality=80)
+    shutil.copy(f'lay/gmt-{n:02d}.webp','../site/parts/');im=Image.open('tk/'+h.replace('gmt-hand','gmt')+'.jpg');im.thumbnail((320,320));im.save(f'thumb/gmt-{n:02d}-photo.webp',quality=80)
 BZ={'kit-05':'blue','kit-02':'gold','kit-11':'black','kit-12':'silver','kit-14':'bronze'}
 for r in R:
     f=r.get('fx',{});i=r['id']
@@ -106,5 +106,11 @@ for r in R:
     if 'chapter' in f['inc']:f['box']['chapter']='green' if i in('shroud-25','shroud-33','shroud-34') else 'black'
 import glob,shutil as _s
 for q in glob.glob('lay/box-*.webp')+glob.glob('lay/hands-*-hm.webp'):_s.copy(q,'../site/parts/')
+# shop thumbnails go into one sheet per part type, because the live page may hold only 512 files. th is sheet, place, rows.
+for sl in dict.fromkeys(r['slot'] for r in R):
+    L=[r for r in R if r['slot']==sl];rows=-(-len(L)//10);sh=Image.new('RGB',(3200,320*rows),'white')
+    for i,r in enumerate(L):
+        im=Image.open(f"thumb/{r['id']}-photo.webp").convert('RGB');im.thumbnail((320,320));sh.paste(im,(i%10*320+(320-im.width)//2,i//10*320+(320-im.height)//2));r['th']=[sl,i,rows]
+    sh.save(f'../site/parts/thumbs-{sl}.webp',quality=68 if sl=='gmt' else 82,method=5)
 open('../site/parts/catalog.json','w').write('[\n'+',\n'.join(json.dumps(r) for r in R)+'\n]')
 import collections;print(len(R),collections.Counter(r['slot'] for r in R));print([ (r['id'],r['attr'].get('material')) for r in R if r['id'] in('shroud-16','shroud-24')])

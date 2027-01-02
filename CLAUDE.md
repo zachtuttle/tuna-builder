@@ -4,7 +4,7 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
 
 ## Live page
 - claude.ai artifact: https://claude.ai/artifact/AxaCY3opT8rCL1fopXW1HH (slug `50a49d65-78a8-46f8-9fbe-6a42911ddaf8`), private to the user.
-- To update it, get the live version id with the claude-artifacts tools, then publish only the changed files from `site/` with that `base_version`. Files you leave out are kept. At most 256 files per call.
+- To update it, get the live version id with the claude-artifacts tools, then publish only the changed files from `site/` with that `base_version`. Files you leave out are kept. At most 256 files per call, and at most 512 files on the page in all.
 - The user's saved parts and builds live in the artifact's database, not in this repo. They must keep loading: never rename catalogue ids, because saved parts point to them through `sug`. That is why tuna cases have `shroud-NN` ids.
 - The page's security policy blocks remote images and fetches, so every picture must be a file in `site/parts`.
 
@@ -14,7 +14,7 @@ A page for planning Seiko mods of the common SKX-pattern case types. The user's 
 - `tools/`: run from inside that folder with `../.venv/bin/python`.
   - `box.py` draws the included bezels, inserts and chapter rings; `extra.py [kit|dial|hand|strap]` draws cases and added parts, into `lay/`.
   - `hands.py` and `extra.py hand` also draw each set without its seconds hand (`hands-NN-hm`), used when a single seconds hand is chosen. `single.py` cuts 25-43 from Tokeilab's photos in `tk/`, `ct.py` cuts 44-62 from Crystaltimes' photos in `ct/`, and `seconds.py` draws 1-24 (all are `seconds-NN`, slot `seconds`, shown under the Hands tab). `gmt.py` cuts the NH34's GMT hands (`gmt-NN`, slot `gmt`, offered only on NH34 builds).
-  - `catalog.py` rebuilds the catalogue and thumbnails and copies layers into `site/parts`. It can be run again safely.
+  - `catalog.py` rebuilds the catalogue and copies layers into `site/parts`. Shop thumbnails live in `tools/thumb` and are packed into one `thumbs-<slot>.webp` sheet per part type, to stay under that file limit. It can be run again safely.
   - `draw.py` has the shared drawing code. Don't run it whole: its list has old values for shroud-08, 14 and 15.
   - `photo.py` is how the first photo layers were cut. `reference/first_catalog.py` made the first 120 rows and can't be rerun, because the raw shop data isn't kept.
   - Layers in git were drawn on a Mac. Redrawing inserts on Linux uses a different font, so compare before committing.
