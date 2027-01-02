@@ -33,14 +33,14 @@ On claude.ai these use each viewer's own plan. Anywhere else:
 
 ### Shop photos
 - Cut-outs made from shop photos are copies, so showing them publicly needs the shop's permission. A text link to the shop is the safest thing to show.
-- `tools/public.py` makes a copy of the site that only uses photos from shops marked as agreed in `tools/photo-rights.json`. Every other part gets a plain drawing.
+- For now the site is for personal use and permission is assumed. Get it in writing before going public, or swap the photos for plain drawings (step 6 in `PLAN.md`).
 - This repo is public and already holds shop photos, so the same question applies to it.
 - Whether fair use covers any of this is a question for a lawyer.
 
 ### Daily prices
 - `tools/daily.sh` can run from cron on the home server with no AI at all, which is cheaper and more predictable than a Claude job.
 - A scheduled `claude -p` job for personal use appears to be allowed on a paid plan, and counts against its limits ([authentication](https://code.claude.com/docs/en/authentication), [plan use](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)). It is useful for jobs that need judgement, such as sorting new parts, or for updating the claude.ai page.
-- [Shopify's API terms](https://www.shopify.com/legal/api-terms) restrict building a product index and copying catalogues without consent. So shops on Shopify are switched off in `tools/shops.json` until they agree.
+- [Shopify's API terms](https://www.shopify.com/legal/api-terms) restrict building a product index and copying catalogues without consent. Three of the five shops in `tools/shops.json` use Shopify. Permission is assumed while this is personal; set `on` to false to leave a shop out.
 - GitHub's own timer can be delayed or skipped, and stops after 60 days without activity in a public repo.
 
 ### Earning from links

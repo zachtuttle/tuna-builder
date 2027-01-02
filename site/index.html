@@ -45,7 +45,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot);margin:0}
 .tray span{display:block;padding:6px 8px;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}.ctl label,.f{display:block;font-size:14px;font-weight:600}
 .box{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:12px}
-#sgc{align-items:end;flex-wrap:wrap}#sgc label{font-size:15px;font-weight:600}#sgc select{display:block;margin-top:4px}#sgc .chk{display:flex;gap:8px;align-items:center;min-height:44px}#fitp:empty{display:none}.list{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}.list span{overflow-wrap:anywhere}.list b{flex:none}#filt{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#filt .chk,#fullw{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;font-weight:600}#filt label{flex:1 1 130px;font-size:14px;font-weight:600}select{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;padding:0 8px;font:inherit;font-size:16px}.list div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+#sgc{align-items:end;flex-wrap:wrap}#sgc label{font-size:15px;font-weight:600}#sgc select{display:block;margin-top:4px}#sgc .chk{display:flex;gap:8px;align-items:center;min-height:44px}#fitp small{display:block;font-size:14px;line-height:1.45}#fitp a,#list small a{color:var(--hotink)}#want{min-height:44px;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;font:inherit}#fitp:empty{display:none}.list{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}.list span{overflow-wrap:anywhere}.list b{flex:none}#filt{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#filt .chk,#fullw{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;font-weight:600}#filt label{flex:1 1 130px;font-size:14px;font-weight:600}select{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;padding:0 8px;font:inherit;font-size:16px}.list div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
 .list a{color:var(--hotink)}.list b{white-space:nowrap}
 .builds{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .builds .w{background:var(--stage);border-radius:6px}.builds button.open{padding:0;border:0;width:100%;background:none;text-align:left}
@@ -124,6 +124,7 @@ input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-rad
   <label class="f">Show the total in <select id="curr"></select></label><p class="soft" id="ratesn"></p>
   <form class="row" id="saveb" style="flex-wrap:nowrap"><input type="text" id="bname" placeholder="Name this build" aria-label="Build name" maxlength="60"><button class="go" id="bsave">Save build</button></form>
   <div class="row"><button id="share" type="button">Share build</button><button id="copyl" type="button">Copy parts list</button><button id="openl" type="button">Open a shared build</button></div></div>
+ <div class="box" id="gal" hidden><h2>Example builds</h2><p class="soft">Open one to see its parts, then use it as a starting point.</p><div class="builds" id="galb"></div></div>
  <div class="box"><h2>Saved builds</h2><p class="soft" id="nob">Save a combination and it appears here, so you can flip between whole watches.</p><div class="builds" id="builds"></div>
   <p class="soft" id="where"></p><div class="row"><button id="bkup" type="button">Save a backup</button><button id="bkin" type="button">Load a backup</button><input type="file" id="bkf" accept=".json,application/json" hidden></div></div>
 </section>
@@ -396,7 +397,7 @@ function drawStart(){const el=(t,x)=>{const e=document.createElement(t);if(x)e.t
 function openStart(){if(!cat.length)return toast('The list of popular parts is still loading. Try again in a moment.');sb={style:base.style,mv:base.mv};drawStart();$('start').showModal();$('start').scrollTop=0}
 // a first visit with nothing saved opens the start screen once
 function greet(){if(!cat.length||mode=='wait'||$('shd').open||parts.length||builds.length||ls.get('base',null)||ls.get('asked',0))return;ls.set('asked',1);openStart()}
-async function begin(every){if(!ready()||busy)return;const b0={...base},p0={...picks};$('start').close();base={...sb};ls.set('base',base);const key=pkey(),old=b0.style==base.style?p0:ls.get(key,null);
+async function begin(every){if(!ready()||busy)return;picks=full();savePicks();const b0={...base},p0={...picks};$('start').close();base={...sb};ls.set('base',base);const key=pkey(),old=b0.style==base.style?p0:ls.get(key,null);
  const undo=()=>{ls.set(key,old);base=b0;ls.set('base',base);picks=ls.get(pkey(),{});trial=null;draw()};
  picks={};savePicks();trial=null;pend=null;filt={};$('findmsg').textContent='';busy=true;setSlot('case');
  try{if(every)await fillSlots(true);toast('Started '+bname(),undo)}catch(e){toast('Could not save: '+(e?.message||'unknown error'),undo)}busy=false;draw()}
@@ -472,7 +473,7 @@ function draw(){if(slot=='gmt'&&base.mv!='nh34')slot='hands';
  const sum={};
  const inc=kitNow(),mv=MV[base.mv];sum[code(mv.price)]=price(mv.price);drawCur();drawAlerts();
  $('list').innerHTML=`<div><span><span class="soft">Movement</span> <a href="${mv.link}" target="_blank" rel="noopener">${mv.n}</a>${mv.out?'<small class="warn">Out of stock at namokiMODS when last checked</small>':''}${offerHtml('mv-'+base.mv)}</span><b>${esc(mv.price)}</b></div>`+Object.keys(S).filter(s=>s=='seconds'?ownSec(full()):s=='gmt'?base.mv=='nh34':s!='shroud'||base.style=='tuna'||cur(s)!='none').map(s=>{const p=parts.find(p=>p.id==cur(s));const co=costOf(p),pr=p?price(co):null,out=stockNote(liveOf(p));if(pr!=null){const c=code(co);sum[c]=(sum[c]||0)+pr}
-  const nm=esc(s=='chapter'&&base.style=='fifty'&&standIn(s)?'Built into the case':label(s,cur(s))),F=p&&fit(p),nt=(F&&F.ok!==2&&F.why?`<small class="${F.ok===0?'warn':'soft'}">${esc(F.why)}</small>`:'')+(s=='seconds'&&p?`<small class="soft">${esc(secNote())}</small>`:'')+(p&&shopOf(p)?`<small class="soft">${esc(shopOf(p))}</small>`:'')+(out?`<small class="warn">${esc(out)}</small>`:'')+(p?.sug?offerHtml(p.sug):'');return `<div><span><span class="soft">${S[s].n}</span> ${p&&/^https:\/\//.test(p.link||'')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${nm}</a>`:nm}${nt}</span><b>${pr!=null?esc(money(pr,code(co))):''}</b></div>`}).join('');
+  const nm=esc(s=='chapter'&&base.style=='fifty'&&standIn(s)?'Built into the case':standIn(s)&&!kitNow().includes(s)&&!(s=='shroud'&&isKit(caseNow()))?'Not chosen yet':label(s,cur(s))),F=p&&fit(p),nt=(F&&F.ok!==2&&F.why?`<small class="${F.ok===0?'warn':'soft'}">${esc(F.why)}</small>`:'')+(s=='seconds'&&p?`<small class="soft">${esc(secNote())}</small>`:'')+(p&&shopOf(p)?`<small class="soft">${esc(shopOf(p))}</small>`:'')+(out?`<small class="warn">${esc(out)}</small>`:'')+(p?.sug?offerHtml(p.sug):'');return `<div><span><span class="soft">${S[s].n}</span> ${p&&/^https:\/\//.test(p.link||'')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${nm}</a>`:nm}${nt}</span><b>${pr!=null?esc(money(pr,code(co))):''}</b></div>`}).join('');
  const E=Object.entries(sum),one=curr?E.map(([c,v])=>conv(v,c,curr)):[null],same=E.length==1&&E[0][0]==curr,tot=one.includes(null)?E.map(([c,v])=>money(v,c)).join(' + '):money(one.reduce((a,b)=>a+b,0),curr);$('total').textContent=tot&&(same||one.includes(null)?'Total ':'Total about ')+tot;
  drawSug();drawFound();drawBuilds();greet()}
 const secPart=()=>parts.find(p=>p.id==cur('seconds')),setPart=()=>parts.find(p=>p.id==cur('hands'));
@@ -510,7 +511,7 @@ $('sug').onclick=e=>{const t=e.target.closest('[data-try]'),a=e.target.closest('
  if(t){const c=cat.find(c=>c.id==t.dataset.try);trial=trial?.id==c.id?null:c;draw()}
  if(a)addSug(cat.filter(c=>c.id==a.dataset.add))};
 $('addall').onclick=()=>addSug(sgList(popular(slot).filter(c=>match(c)&&fitsOk(c))));
-Promise.all([fetch('parts/catalog.json').then(r=>{if(!r.ok)throw Error();return r.json()}),fetch('parts/prices.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([j,pr])=>{if(pr?.parts)PR=pr;cat=j.filter(c=>S[c.slot]).map(c=>({...c,price:PR.parts[c.id]?.price||c.price,file:'parts/'+(c.f||c.id)+'.webp'}));openHash();draw()}).catch(()=>toast('The list of popular parts could not be loaded. Reload to try again.'));
+Promise.all([fetch('parts/catalog.json').then(r=>{if(!r.ok)throw Error();return r.json()}),fetch('parts/prices.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([j,pr])=>{if(pr?.parts)PR=pr;cat=j.filter(c=>S[c.slot]).map(c=>({...c,price:PR.parts[c.id]?.price||c.price,file:'parts/'+(c.f||c.id)+'.webp'}));openHash();draw();loadGal()}).catch(()=>toast('The list of popular parts could not be loaded. Reload to try again.'));
 
 /* Claude searches the shops */
 let web=null,wctl=null,found=ls.get('found',{});const https=u=>/^https:\/\//i.test(u||'');
@@ -748,7 +749,8 @@ const b64={to:s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).repla
 function packBuild(name,b,pk){const p={};for(const s of Z){const v=pk[s];if(!v||v=='drawn'||s=='seconds'&&v=='set'||s=='gmt'&&v=='none')continue;const q=parts.find(p=>p.id==v);p[s]=q?q.sug||[q.name||'',q.price||'',https(q.link)?q.link:'']:v}
  return b64.to(JSON.stringify({v:1,n:name||'',s:b.style,m:b.mv,p}))}
 // Reads a code or link from anyone, so nothing in it is trusted: unknown parts and styles are dropped.
-function readBuild(t){let j;try{j=JSON.parse(b64.from(String(t).trim().replace(/^.*#b=/s,'')))}catch{return null}
+function readBuild(t){let j;try{j=JSON.parse(b64.from(String(t).trim().replace(/^.*#b=/s,'')))}catch{return null}return readObj(j)}
+function readObj(j){
  if(j?.v!==1||!Object.hasOwn(ST,j.s)||!Object.hasOwn(MV,j.m)||!j.p||typeof j.p!='object')return null;
  const o={name:String(j.n||'').slice(0,60),style:j.s,mv:j.m,rows:[],picks:{},own:[],lost:0};
  for(const s of Z){const v=j.p[s];if(v==null)continue;
@@ -764,6 +766,9 @@ function viewBuild(o){shown2=o;shMode(o.name||'Shared build','v');$('sh-w').repl
  const L=[{k:'Movement',name:MV[o.mv].n,price:MV[o.mv].price,link:MV[o.mv].link},...o.rows.map(r=>({k:S[r.slot].n,...r})),...o.own.map(r=>({k:S[r.slot].n,...r,mine:1}))];
  $('sh-l').innerHTML=L.map(r=>`<div><span><span class="soft">${r.k}</span> ${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.name)}</a>`:esc(r.name)}${r.mine?'<small class="soft">Their own part, so it has no picture here</small>':''}</span><b>${esc(r.price)}</b></div>`).join('');
  $('sh-n').textContent=withBase({style:o.style,mv:o.mv},bname).replace(/^a/,'A')+'.'+(o.lost?' '+o.lost+(o.lost==1?' part is':' parts are')+' no longer in the catalogue.':'')+' Using it replaces your current choices. Your saved builds stay.'}
+let gal=[];function drawGal(){$('gal').hidden=!gal.length;$('galb').replaceChildren(...gal.map((o,i)=>{const d=document.createElement('div'),b=document.createElement('button'),n=document.createElement('span');b.className='open';b.type='button';b.dataset.g=i;n.textContent=o.name+' \u00b7 '+ST[o.style].n+', '+MV[o.mv].n;b.append(pictureOf(o),n);d.append(b);return d}))}
+$('galb').onclick=e=>{const b=e.target.closest('[data-g]');if(b)viewBuild(gal[b.dataset.g])};
+const loadGal=()=>fetch('gallery.json').then(r=>r.ok?r.json():[]).then(j=>{gal=j.map(readObj).filter(Boolean);drawGal()}).catch(()=>{});
 function openHash(){const m=/#b=([\w-]+)/.exec(location.hash);if(!m||!cat.length)return;const o=readBuild(m[1]);history.replaceState(null,'',location.pathname+location.search);if(o)viewBuild(o);else toast('That build link is damaged or too old to open.')}
 addEventListener('hashchange',openHash);
 const myName=()=>$('bname').value.trim()||bname().replace(/^an? /,''),onSite=()=>!window.claude?.use&&/^http/.test(location.protocol);
@@ -777,7 +782,7 @@ $('sh-c').onclick=async()=>{const t=$('sh-t');t.select();let ok=true;try{await n
 $('openl').onclick=()=>{$('sh-e').textContent='';$('sh-i').value='';shMode('Open a shared build','in')};
 $('sh-in').onsubmit=e=>{e.preventDefault();if(!cat.length)return $('sh-e').textContent='The list of parts is still loading. Try again in a moment.';const o=readBuild($('sh-i').value);if(o)viewBuild(o);else $('sh-e').textContent='That is not a build link or code. Copy the whole text and try again.'};
 $('sh-x').onclick=()=>$('shd').close();
-$('sh-u').onclick=async()=>{if(!ready()||busy||!shown2)return;const o=shown2,b0={...base},key0=pkey(),p0={...picks};busy=true;
+$('sh-u').onclick=async()=>{if(!ready()||busy||!shown2)return;picks=full();savePicks();const o=shown2,b0={...base},key0=pkey(),p0={...picks};busy=true;
  try{const np={};for(const[s,v]of Object.entries(o.picks)){const r=o.rows.find(r=>r.id==v);if(!r){np[s]=v;continue}let p=parts.find(p=>p.sug==r.sug);if(!p){p={...r,id:rid()};await put('parts',p)}np[s]=p.id}
   base={style:o.style,mv:o.mv};ls.set('base',base);const key=pkey(),old=ls.get(key,null);picks=np;savePicks();trial=null;ls.set('asked',1);$('shd').close();$('bname').value=o.name;
   toast('Now showing '+(o.name||'the shared build'),()=>{ls.set(key,old);base=b0;ls.set('base',base);ls.set(key0,p0);picks=p0;draw()})}
